@@ -1,0 +1,172 @@
+import { useEffect, useRef } from 'react';
+import { CATEGORY_INFO, DAYS, LANDMARK_BY_ID, STAMPS, itemKey, type TripDay } from '../data/itinerary';
+import { landmarkMapsUrl } from '../lib/maps';
+import Sheet from './Sheet';
+import StampArt from './StampArt';
+import SurpriseCard from './SurpriseCard';
+import { CoupleAvatar } from './CoupleAvatar';
+
+interface Props {
+  day: TripDay | null;
+  focusPlace?: string | null;
+  isVisited: (key: string) => boolean;
+  onToggleVisited: (key: string, el: Element | null) => void;
+  onClose: () => void;
+  onNavigate: (date: string) => void;
+  onShowOnMap: (date: string) => void;
+}
+
+/** Rich day detail: full schedule, Ojo tip, who's joining, stamps and Google Maps. */
+export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVisited, onClose, onNavigate, onShowOnMap }: Props) {
+  const listRef = useRef<HTMLOListElement>(null);
+
+  useEffect(() => {
+    if (!day || !focusPlace) return;
+    const t = window.setTimeout(() => {
+      const el = listRef.current?.querySelector<HTMLElement>(`[data-places~="${focusPlace}"]`);
+      if (el) {
+        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        el.classList.add('flash');
+        window.setTimeout(() => el.classList.remove('flash'), 1600);
+      }
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [day, focusPlace]);
+
+  if (!day) return <Sheet open={false} onClose={onClose} labelledBy="day-title" header={null}>{null}</Sheet>;
+
+  const idx = DAYS.findIndex((d) => d.date === day.date);
+  const prev = DAYS[idx - 1];
+  const next = DAYS[idx + 1];
+  const cat = CATEGORY_INFO[day.category];
+  const stampItemIdx = day.schedule.findIndex((s) => s.stamp);
+  const stamp = stampItemIdx >= 0 ? STAMPS.find((s) => s.id === day.schedule[stampItemIdx].stamp)! : null;
+
+  return (
+    <Sheet
+      open
+      onClose={onClose}
+      labelledBy="day-title"
+      accent={cat.color}
+      className={`day-sheet cat-${day.category}`}
+      testId="day-drawer"
+      header={
+        <div className="sheet-head">
+          <div>
+            <p className="sheet-kicker">
+              Día {idx + 1} de 16 · <span className={`cat-chip cat-${day.category}`}>{cat.emoji} {cat.label}</span>
+            </p>
+            <h2 id="day-title">
+              <span className="day-title-date">{day.label}</span> — {day.title}
+            </h2>
+            {day.badge && <span className="badge-gold">💛 {day.badge}</span>}
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar" data-autofocus>
+            ✕
+          </button>
+        </div>
+      }
+      footer={
+        <nav className="day-nav" aria-label="Cambiar de día">
+          <button type="button" className="btn btn-ghost" disabled={!prev} onClick={() => prev && onNavigate(prev.date)}>
+            ◀ <span className="hide-xs">{prev?.short ?? ''}</span>
+          </button>
+          <button type="button" className="btn btn-green" onClick={() => onShowOnMap(day.date)}>
+            Ver en el mapa 🗺️
+          </button>
+          <button type="button" className="btn btn-ghost" disabled={!next} onClick={() => next && onNavigate(next.date)}>
+            <span className="hide-xs">{next?.short ?? ''}</span> ▶
+          </button>
+        </nav>
+      }
+    >
+      <p className="quienes">
+        <span aria-hidden>👨‍👩‍👧‍👦</span> <strong>¿Quiénes van?</strong> {day.quienes}
+      </p>
+
+      <ol className="timeline" ref={listRef}>
+        {day.schedule.map((s, i) => {
+          const key = itemKey(day.date, i);
+          const visited = isVisited(key);
+          return (
+            <li key={key} className={`stop ${visited ? 'is-visited' : ''}`} data-places={(s.places ?? []).join(' ')}>
+              <span className="stop-time">{s.time}</span>
+              <div className="stop-body">
+                <p className="stop-text">{s.text}</p>
+                {s.note && <p className="stop-note">📝 {s.note}</p>}
+                {s.surprise && <SurpriseCard />}
+                <div className="stop-actions">
+                  {(s.places ?? []).map((pid) => {
+                    const l = LANDMARK_BY_ID[pid];
+                    const url = landmarkMapsUrl(l);
+                    const multi = (s.places?.length ?? 0) > 1;
+                    if (!url)
+                      return (
+                        <span key={pid} className="btn btn-sm btn-ghost is-static">
+                          📍 {l.name} · {l.address}
+                        </span>
+                      );
+                    return (
+                      <a
+                        key={pid}
+                        className="btn btn-sm btn-maps"
+                        href={url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Abrir ${l.name} en Google Maps`}
+                        data-testid={`maps-${pid}`}
+                      >
+                        📍 {multi ? l.name.split(' · ')[0] : 'Abrir en Google Maps'}
+                      </a>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    className={`btn btn-sm visit-btn ${visited ? 'on' : ''}`}
+                    aria-pressed={visited}
+                    onClick={(e) => onToggleVisited(key, e.currentTarget)}
+                  >
+                    {visited ? '✅ ¡Visitado!' : '🔖 Marcar visitado'}
+                  </button>
+                </div>
+                {visited && (
+                  <span className="rubber-stamp" aria-hidden>
+                    ¡Visitado!
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {day.ojo && (
+        <aside className="ojo">
+          <strong>👀 Ojo:</strong> {day.ojo}
+        </aside>
+      )}
+
+      {stamp && (
+        <button
+          type="button"
+          className="day-stamp"
+          onClick={(e) => onToggleVisited(itemKey(day.date, stampItemIdx), e.currentTarget)}
+          aria-label={`Sello del pasaporte: ${stamp.name}`}
+        >
+          <StampArt stamp={stamp} stamped={isVisited(itemKey(day.date, stampItemIdx))} />
+          <span>
+            <strong>🛂 Sello del día: {stamp.name}</strong>
+            <small>{isVisited(itemKey(day.date, stampItemIdx)) ? '¡Ya está en su pasaporte! 🎉' : 'Tócalo cuando lo vivan'}</small>
+          </span>
+        </button>
+      )}
+
+      {day.finalMessage && (
+        <div className="farewell">
+          <CoupleAvatar size={84} />
+          <p>{day.finalMessage}</p>
+        </div>
+      )}
+    </Sheet>
+  );
+}

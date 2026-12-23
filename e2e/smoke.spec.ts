@@ -231,10 +231,82 @@ test('pasaporte: stamping persists after reload', async ({ page }) => {
   await page.getByTestId('stamp-goldengate').click();
   await page.getByTestId('stamp-cascanueces').click();
   await expect(page.getByTestId('passport-count')).toContainText('2 de 12 sellos');
+  await expect(page.getByTestId('share-passport-wa')).toHaveAttribute('href', /wa\.me/);
   await page.waitForTimeout(800);
   await shot(page, '11-pasaporte');
   await page.reload();
   await expect(page.getByTestId('stamp-goldengate')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByTestId('passport-count')).toContainText('2 de 12 sellos');
+  expect(errors).toEqual([]);
+});
+
+test('maletas por pareja: Pilar & Rolando and Julio & Ana Maria stay independent', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?hoy=2026-12-22&pareja=julio#calendario');
+  await page.getByRole('button', { name: /Antes de Viajar/ }).click();
+  const drawer = page.getByTestId('checklist-drawer');
+  await expect(drawer.getByTestId('couple-tab-julio-anamaria')).toHaveAttribute('aria-selected', 'true');
+
+  // Check two items for Julio & Ana Maria.
+  await drawer.getByText('Pasaporte y visa vigentes').click();
+  await drawer.getByText('Casaca abrigadora (aquí corre viento)').click();
+  await expect(drawer.getByTestId('couple-tab-julio-anamaria')).toContainText('2/20');
+  await expect(drawer.getByTestId('couple-tab-pilar-rolando')).toContainText('0/20');
+
+  // Switch to Pilar & Rolando and check one item.
+  await drawer.getByTestId('couple-tab-pilar-rolando').click();
+  await expect(drawer.getByTestId('couple-tab-pilar-rolando')).toHaveAttribute('aria-selected', 'true');
+  await drawer.getByText('Seguro de viaje').click();
+  await expect(drawer.getByTestId('couple-tab-pilar-rolando')).toContainText('1/20');
+  await expect(drawer.getByTestId('couple-tab-julio-anamaria')).toContainText('2/20');
+  await shot(page, '12-maleta-parejas');
+  expect(errors).toEqual([]);
+});
+
+test('compartir: WhatsApp links, QR code and per-day WhatsApp share work cleanly', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?hoy=2026-12-22');
+  await page.getByTestId('open-share-btn').click();
+  const share = page.getByTestId('share-drawer');
+  await expect(share).toBeVisible();
+  await expect(share.getByTestId('qr-svg')).toBeVisible();
+  await expect(share.getByTestId('share-wa-btn')).toHaveAttribute('href', /wa\.me/);
+
+  await share.getByTestId('share-target-pilar-rolando').click();
+  await expect(share.getByTestId('share-wa-btn')).toHaveAttribute('href', /pareja%3Dpilar/);
+
+  // Decode the rendered QR code using Chromium/Edge BarcodeDetector if available.
+  const decodedQr = await page.evaluate(async () => {
+    const BD = (window as unknown as { BarcodeDetector?: new (o: { formats: string[] }) => { detect: (img: HTMLCanvasElement) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
+    if (!BD) return 'unsupported';
+    const svg = document.querySelector('[data-testid="qr-svg"]') as SVGSVGElement;
+    const xml = new XMLSerializer().serializeToString(svg);
+    const img = new Image();
+    img.src = 'data:image/svg+xml;base64,' + btoa(xml);
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = rej;
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 400;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, 400, 400);
+    ctx.drawImage(img, 0, 0, 400, 400);
+    const hits = await new BD({ formats: ['qr_code'] }).detect(canvas);
+    return hits[0]?.rawValue ?? 'none';
+  });
+  if (decodedQr !== 'unsupported') {
+    expect(decodedQr).toBe('https://gonzalovn93.github.io/sf-familia-2026/?pareja=pilar');
+  }
+
+  await shot(page, '13-compartir-qr');
+  const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflowX).toBeLessThanOrEqual(0);
+  await page.keyboard.press('Escape');
+
+  // Per-day WhatsApp button inside DayDetailDrawer.
+  await page.locator('.pin-dot[data-landmark="muirwoods"]').click();
+  await expect(page.getByTestId('share-day-wa')).toHaveAttribute('href', /wa\.me.*Muir%20Woods/);
   expect(errors).toEqual([]);
 });

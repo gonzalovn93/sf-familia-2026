@@ -5,11 +5,13 @@ import CalendarView from './components/CalendarView';
 import PassportView from './components/PassportView';
 import DayDetailDrawer from './components/DayDetailDrawer';
 import ChecklistDrawer, { type ExtraMode } from './components/ChecklistDrawer';
+import ShareDrawer, { type BeforeInstallPromptEvent } from './components/ShareDrawer';
 import Confetti from './components/Confetti';
 import { DAYS, DAY_BY_DATE } from './data/itinerary';
-import { useLocalStorage, useStoredSet } from './hooks/useLocalStorage';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import { confettiFromElement } from './lib/confetti';
 import { tripStatus } from './lib/dates';
+import { useFamilySync } from './lib/familySync';
 
 const VIEWS: View[] = ['mapa', 'calendario', 'pasaporte'];
 
@@ -33,13 +35,24 @@ export default function App() {
   const [mapDate, setMapDate] = useState<string | null>(initialMapDate);
   const [drawer, setDrawer] = useState<{ date: string; focus?: string | null } | null>(null);
   const [extra, setExtra] = useState<ExtraMode | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [large, setLarge] = useLocalStorage<boolean>('sfv-large-text', false);
-  const visited = useStoredSet('sfv-visited');
-  const checklist = useStoredSet('sfv-checklist');
+
+  const sync = useFamilySync();
 
   useEffect(() => {
     document.documentElement.dataset.text = large ? 'lg' : 'md';
   }, [large]);
+
+  useEffect(() => {
+    const onPrompt = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', onPrompt);
+    return () => window.removeEventListener('beforeinstallprompt', onPrompt);
+  }, []);
 
   useEffect(() => {
     const onHash = () => {
@@ -70,15 +83,14 @@ export default function App() {
 
   const toggleVisited = useCallback(
     (key: string, el: Element | null) => {
-      const turningOn = !visited.has(key);
-      visited.toggle(key);
+      const turningOn = sync.visited.toggle(key);
       if (turningOn) {
         const [date, idx] = key.split('#');
         const item = DAY_BY_DATE[date]?.schedule[+idx];
         confettiFromElement(el, item?.stamp ? 110 : 36);
       }
     },
-    [visited],
+    [sync.visited],
   );
 
   return (
@@ -86,7 +98,13 @@ export default function App() {
       <a className="skip-link" href="#main">
         Saltar al contenido
       </a>
-      <Header view={view} onView={(v) => goView(v, v === 'mapa' ? mapDate : undefined)} large={large} onLarge={setLarge} />
+      <Header
+        view={view}
+        onView={(v) => goView(v, v === 'mapa' ? mapDate : undefined)}
+        large={large}
+        onLarge={setLarge}
+        onOpenShare={() => setShareOpen(true)}
+      />
       <main id="main" className="main" role="tabpanel" aria-labelledby={`tab-${view}`}>
         {view === 'mapa' && (
           <CartoonMapView selectedDate={mapDate} onSelectDate={selectMapDate} onOpenDay={openDay} large={large} />
@@ -96,16 +114,23 @@ export default function App() {
             onOpenDay={openDay}
             onShowOnMap={(d) => goView('mapa', d)}
             onOpenExtra={setExtra}
-            isVisited={visited.has}
+            isVisited={sync.visited.has}
           />
         )}
-        {view === 'pasaporte' && <PassportView isVisited={visited.has} onToggle={toggleVisited} onOpenDay={openDay} />}
+        {view === 'pasaporte' && (
+          <PassportView
+            isVisited={sync.visited.has}
+            onToggle={toggleVisited}
+            onOpenDay={openDay}
+            syncStatus={sync.status}
+          />
+        )}
       </main>
 
       <DayDetailDrawer
         day={drawer ? DAY_BY_DATE[drawer.date] : null}
         focusPlace={drawer?.focus}
-        isVisited={visited.has}
+        isVisited={sync.visited.has}
         onToggleVisited={toggleVisited}
         onClose={closeDay}
         onNavigate={(d) => {
@@ -117,7 +142,22 @@ export default function App() {
           goView('mapa', d);
         }}
       />
-      <ChecklistDrawer mode={extra} onClose={closeExtra} checked={checklist.list} onToggle={(id) => checklist.toggle(id)} />
+      <ChecklistDrawer
+        mode={extra}
+        onClose={closeExtra}
+        couple={sync.couple}
+        onSelectCouple={sync.setCouple}
+        checklistsByCouple={sync.checklistsByCouple}
+        onToggle={(id) => sync.toggleChecklist(id)}
+        syncStatus={sync.status}
+      />
+      <ShareDrawer
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        syncStatus={sync.status}
+        installPrompt={installPrompt}
+        onInstalled={() => setInstallPrompt(null)}
+      />
       <Confetti />
       <footer className="app-footer">
         Hecho con 💛 por Gonza y Anita · {DAYS.length} días juntos en San Francisco

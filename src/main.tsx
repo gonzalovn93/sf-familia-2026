@@ -19,3 +19,11 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </PhotoProvider>
   </React.StrictMode>,
 );
+
+if ((import.meta.env.PROD || new URLSearchParams(window.location.search).get('sw') === '1') && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* private mode or unsupported webview — app still works normally */
+    });
+  });
+}

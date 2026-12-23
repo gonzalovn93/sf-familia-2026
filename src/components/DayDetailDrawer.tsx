@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CATEGORY_INFO, DAYS, LANDMARK_BY_ID, STAMPS, itemKey, type TripDay } from '../data/itinerary';
 import { landmarkMapsUrl } from '../lib/maps';
+import { dayPlanWhatsAppUrl } from '../lib/share';
 import Sheet from './Sheet';
 import StampArt from './StampArt';
 import SurpriseCard from './SurpriseCard';
@@ -16,7 +17,7 @@ interface Props {
   onShowOnMap: (date: string) => void;
 }
 
-/** Rich day detail: full schedule, Ojo tip, who's joining, stamps and Google Maps. */
+/** Rich day detail: full schedule, Ojo tip, who's joining, stamps, WhatsApp day share, and Google Maps. */
 export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVisited, onClose, onNavigate, onShowOnMap }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
 
@@ -80,9 +81,20 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
         </nav>
       }
     >
-      <p className="quienes">
-        <span aria-hidden>👨‍👩‍👧‍👦</span> <strong>¿Quiénes van?</strong> {day.quienes}
-      </p>
+      <div className="day-meta-row">
+        <p className="quienes">
+          <span aria-hidden>👨‍👩‍👧‍👦</span> <strong>¿Quiénes van?</strong> {day.quienes}
+        </p>
+        <a
+          className="btn btn-sm btn-whatsapp"
+          href={dayPlanWhatsAppUrl(day)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="share-day-wa"
+        >
+          📲 Enviar este día por WhatsApp
+        </a>
+      </div>
 
       <ol className="timeline" ref={listRef}>
         {day.schedule.map((s, i) => {

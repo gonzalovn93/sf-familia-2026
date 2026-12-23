@@ -32,9 +32,10 @@ interface Props {
   onView: (v: View) => void;
   large: boolean;
   onLarge: (large: boolean) => void;
+  onOpenShare: () => void;
 }
 
-export default function Header({ view, onView, large, onLarge }: Props) {
+export default function Header({ view, onView, large, onLarge, onOpenShare }: Props) {
   return (
     <header className="app-header">
       <Garland />
@@ -48,13 +49,31 @@ export default function Header({ view, onView, large, onLarge }: Props) {
             {FAMILY} · <span className="nowrap">{SEASON}</span>
           </p>
         </div>
-        <div className="text-toggle" role="group" aria-label="Tamaño de letra">
-          <button type="button" aria-pressed={!large} onClick={() => onLarge(false)} aria-label="Letra normal">
-            A
+        <div className="header-controls">
+          <button
+            type="button"
+            className="share-pill"
+            onClick={onOpenShare}
+            aria-label="Compartir guía y código QR"
+            data-testid="open-share-btn"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <circle cx="18" cy="5" r="3" />
+              <circle cx="6" cy="12" r="3" />
+              <circle cx="18" cy="19" r="3" />
+              <line x1="8.6" y1="13.5" x2="15.4" y2="17.5" />
+              <line x1="15.4" y1="6.5" x2="8.6" y2="10.5" />
+            </svg>
+            <span className="share-pill-label">Compartir</span>
           </button>
-          <button type="button" aria-pressed={large} onClick={() => onLarge(true)} aria-label="Letra grande" className="big">
-            A+
-          </button>
+          <div className="text-toggle" role="group" aria-label="Tamaño de letra">
+            <button type="button" aria-pressed={!large} onClick={() => onLarge(false)} aria-label="Letra normal">
+              A
+            </button>
+            <button type="button" aria-pressed={large} onClick={() => onLarge(true)} aria-label="Letra grande" className="big">
+              A+
+            </button>
+          </div>
         </div>
       </div>
       <p className="golden-rule">

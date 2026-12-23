@@ -2006,3 +2006,241 @@ button {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Sharing, Live Sync & Couple Checklists --------------------- */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.share-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(217, 164, 65, 0.78);
+  background: rgba(217, 164, 65, 0.18);
+  color: var(--paper);
+  font: 600 0.88em 'Fredoka', sans-serif;
+  cursor: pointer;
+  transition: transform 0.12s, background 0.2s;
+}
+.share-pill:hover {
+  background: rgba(217, 164, 65, 0.3);
+}
+.share-pill:active {
+  transform: scale(0.96);
+}
+.share-pill-label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .share-pill-label {
+    display: inline;
+  }
+  .share-pill {
+    padding: 0 14px;
+  }
+}
+
+.btn-whatsapp {
+  background: #1f8b4c;
+  color: #fff;
+  border-color: #166a38;
+}
+.btn-whatsapp:hover {
+  background: #1a7740;
+}
+
+.sync-pill {
+  margin: 6px 0 10px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: #eef4ee;
+  color: var(--forest);
+  border: 1px solid #cfe0d2;
+}
+.sync-pill.is-synced {
+  background: #e7f4ec;
+  border-color: #9ec9ad;
+  color: #144237;
+}
+.sync-pill.is-offline {
+  background: #fff4df;
+  border-color: #e4c687;
+  color: #7a5314;
+}
+
+.couple-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.couple-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 58px;
+  padding: 8px 8px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--forest);
+  font: 600 0.9rem 'Fredoka', sans-serif;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.18s, border-color 0.18s, transform 0.12s;
+}
+.couple-tab:active {
+  transform: scale(0.98);
+}
+.couple-tab.active {
+  background: var(--forest);
+  border-color: var(--gold);
+  color: var(--paper);
+  box-shadow: var(--shadow);
+}
+.ct-name {
+  line-height: 1.15;
+}
+.ct-count {
+  font: 800 0.74rem 'Nunito', sans-serif;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(217, 164, 65, 0.25);
+}
+.couple-tab.active .ct-count {
+  background: var(--gold);
+  color: var(--forest);
+}
+
+.passport-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+.passport-toolbar .sync-pill {
+  margin: 0;
+  flex: 1 1 230px;
+}
+
+.day-meta-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 6px 0 8px;
+}
+.day-meta-row .quienes {
+  margin: 0;
+}
+
+.share-targets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.share-targets .filter-chip {
+  min-height: 40px;
+  padding: 0 11px;
+  font-size: 0.82rem;
+}
+.share-hint {
+  margin: 4px 0 10px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #fff6da;
+  border: 1px dashed var(--gold);
+  font-size: 0.83rem;
+  color: var(--forest);
+}
+.share-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.share-row {
+  display: flex;
+  gap: 8px;
+}
+.share-row .btn {
+  flex: 1;
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 14px;
+  margin: 0 0 14px;
+  background: #fff;
+  border: 2px solid var(--gold);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.qr-kicker {
+  margin: 0 0 10px;
+  font: 600 0.96rem 'Fredoka', sans-serif;
+  color: var(--forest);
+}
+.qr-frame {
+  width: min(210px, 62vw);
+  aspect-ratio: 1;
+  padding: 8px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+}
+.qr-frame svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.qr-url {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+.install-card {
+  padding: 14px;
+  background: var(--paper-3);
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+}
+.install-card h3 {
+  margin: 0 0 4px;
+  font: 600 1rem 'Fredoka', sans-serif;
+  color: var(--forest);
+}
+.install-card > p {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+}
+.install-cta {
+  margin-bottom: 10px;
+}
+.install-steps {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+}

@@ -10,8 +10,9 @@ Base: **150 Van Ness Ave** (Hayes Valley / Civic Center).
 | Vista | Qué hace |
 |---|---|
 | 🗺️ **Mapa Interactivo** | Mapa ilustrado (SVG hecho a mano) de la Bahía: zoom, arrastre, pellizco, rueda del mouse y teclado. Tira de días abajo (26 Dic → 10 Ene + Todos) y **▶ Recorrer el viaje**. Cada día dibuja la ruta punteada desde 150 Van Ness, pines numerados que rebotan y la foto de Gonza y Anita viajando en cable car / carro. Tocar cualquier lugar abre el detalle del día. |
-| 📅 **Calendario** | Cuenta regresiva / "Hoy", calendario de 16 días, filtros (Ciudad · En carro · En casa), tarjetas como el itinerario impreso, "Ver en el mapa 🗺️", 🧳 Antes de Viajar y ☔ Plan B. |
-| 🛂 **Pasaporte SF** | 12 sellos ilustrados con confeti, guardados en el celular. "Marcar visitado" en el día también sella el pasaporte. |
+| 📅 **Calendario** | Cuenta regresiva / "Hoy", calendario de 16 días, filtros (Ciudad · En carro · En casa), tarjetas como el itinerario impreso, "Ver en el mapa 🗺️", 🧳 Antes de Viajar (maletas separadas para *Pilar & Rolando* y *Julio & Ana Maria*, sincronizadas en vivo) y ☔ Plan B. |
+| 🛂 **Pasaporte SF** | 12 sellos ilustrados con confeti, **compartidos en vivo entre los 6 celulares** (con respaldo offline si no hay señal) y botón para compartir avances por WhatsApp. |
+| 📲 **Compartir & QR** | Botón arriba para enviar la guía por WhatsApp (link general o preseleccionado por pareja), enviar el plan de cada día, código QR escaneable en pantalla, tarjeta de vista previa (`og:image`) y modo **App Offline (PWA)**. |
 
 Extras: botón **A / A+** (letra grande, se guarda), 📷 cambiar la foto de la pareja (se guarda en el dispositivo), dibujo de respaldo si no hay foto, `?hoy=2027-01-02` para simular cualquier día.
 

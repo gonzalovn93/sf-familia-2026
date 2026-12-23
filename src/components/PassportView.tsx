@@ -1,17 +1,28 @@
 import { useState } from 'react';
 import { DAY_BY_DATE, FAMILY, STAMPS, stampItemKey } from '../data/itinerary';
+import type { SyncStatus } from '../lib/familySync';
+import { passportWhatsAppUrl } from '../lib/share';
 import StampArt from './StampArt';
 
 interface Props {
   isVisited: (key: string) => boolean;
   onToggle: (key: string, el: Element | null) => void;
   onOpenDay: (date: string) => void;
+  syncStatus: SyncStatus;
 }
 
-/** 🛂 Pasaporte SF — 12 collectible stamps with a confetti pop. */
-export default function PassportView({ isVisited, onToggle, onOpenDay }: Props) {
+function passportSyncLabel(status: SyncStatus): string {
+  if (status === 'synced') return '☁️ Pasaporte familiar compartido en vivo · los 6 celulares';
+  if (status === 'syncing') return '🔄 Sincronizando sellos con toda la familia…';
+  if (status === 'offline') return '📴 Guardado sin señal · se sincroniza al volver internet';
+  return '🛂 Sellos guardados en este dispositivo';
+}
+
+/** 🛂 Pasaporte SF — 12 collectible stamps shared across the whole family, with confetti pop. */
+export default function PassportView({ isVisited, onToggle, onOpenDay, syncStatus }: Props) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
-  const count = STAMPS.filter((s) => isVisited(stampItemKey(s.id))).length;
+  const stampedList = STAMPS.filter((s) => isVisited(stampItemKey(s.id)));
+  const count = stampedList.length;
   const all = count === STAMPS.length;
 
   return (
@@ -25,11 +36,26 @@ export default function PassportView({ isVisited, onToggle, onOpenDay }: Props) 
             <text x="50" y="80" textAnchor="middle" fontSize="9" fill="#D9A441" fontWeight="800">SF · 2026/27</text>
           </svg>
         </div>
-        <div>
-          <p className="pc-kicker">Pasaporte SF</p>
+        <div className="pc-body">
+          <p className="pc-kicker">Pasaporte SF · Compartido</p>
           <h2>{FAMILY}</h2>
-          <p className="pc-sub">Toquen cada sello cuando lo vivan ✨</p>
+          <p className="pc-sub">Toquen cada sello cuando lo vivan juntos ✨</p>
         </div>
+      </div>
+
+      <div className="passport-toolbar">
+        <p className={`sync-pill is-${syncStatus}`} data-testid="passport-sync-status">
+          {passportSyncLabel(syncStatus)}
+        </p>
+        <a
+          className="btn btn-sm btn-whatsapp"
+          href={passportWhatsAppUrl(stampedList.map((s) => s.name), STAMPS.length)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="share-passport-wa"
+        >
+          📲 Compartir en WhatsApp
+        </a>
       </div>
 
       <div className="passport-progress" aria-live="polite" data-testid="passport-count">

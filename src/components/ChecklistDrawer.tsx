@@ -1,4 +1,5 @@
 import { CHECKLIST, GOLDEN_RULE, PLAN_B } from '../data/itinerary';
+import { COUPLES, type CoupleId, type SyncStatus } from '../lib/familySync';
 import { mapsUrl } from '../lib/maps';
 import Sheet from './Sheet';
 
@@ -7,14 +8,35 @@ export type ExtraMode = 'checklist' | 'planb';
 interface Props {
   mode: ExtraMode | null;
   onClose: () => void;
-  checked: string[];
+  couple: CoupleId;
+  onSelectCouple: (c: CoupleId) => void;
+  checklistsByCouple: Record<CoupleId, string[]>;
   onToggle: (id: string) => void;
+  syncStatus: SyncStatus;
 }
 
-/** "Antes de Viajar" packing list and "Plan B Lluvia / Descanso" drawer. */
-export default function ChecklistDrawer({ mode, onClose, checked, onToggle }: Props) {
-  const total = CHECKLIST.reduce((n, g) => n + g.items.length, 0);
-  const done = CHECKLIST.flatMap((g) => g.items).filter((i) => checked.includes(i.id)).length;
+function syncText(status: SyncStatus, coupleLabel: string): string {
+  if (status === 'synced') return `☁️ Sincronizado en vivo · maleta de ${coupleLabel}`;
+  if (status === 'syncing') return `🔄 Guardando cambios de ${coupleLabel}…`;
+  if (status === 'offline') return '📴 Guardado sin señal · se sincroniza al volver internet';
+  return `📱 Guardado en este dispositivo · ${coupleLabel}`;
+}
+
+/** "Antes de Viajar" packing list (per couple, cloud-synced) and "Plan B Lluvia / Descanso" drawer. */
+export default function ChecklistDrawer({
+  mode,
+  onClose,
+  couple,
+  onSelectCouple,
+  checklistsByCouple,
+  onToggle,
+  syncStatus,
+}: Props) {
+  const checked = checklistsByCouple[couple] ?? [];
+  const allIds = CHECKLIST.flatMap((g) => g.items.map((i) => i.id));
+  const total = allIds.length;
+  const done = allIds.filter((id) => checked.includes(id)).length;
+  const activeCouple = COUPLES.find((c) => c.id === couple) ?? COUPLES[0];
   const isPlanB = mode === 'planb';
   const titleId = isPlanB ? 'planb-title' : 'checklist-title';
 
@@ -28,7 +50,7 @@ export default function ChecklistDrawer({ mode, onClose, checked, onToggle }: Pr
       header={
         <div className="sheet-head">
           <div>
-            <p className="sheet-kicker">{isPlanB ? 'Por si llueve o hay cansancio' : 'Para la maleta'}</p>
+            <p className="sheet-kicker">{isPlanB ? 'Por si llueve o hay cansancio' : 'Para la maleta · por pareja'}</p>
             <h2 id={titleId}>{isPlanB ? '☔ Plan B Lluvia / Descanso' : '🧳 Antes de Viajar'}</h2>
           </div>
           <button type="button" className="icon-btn" onClick={onClose} aria-label="Cerrar" data-autofocus>
@@ -64,6 +86,35 @@ export default function ChecklistDrawer({ mode, onClose, checked, onToggle }: Pr
         </>
       ) : (
         <>
+          <div className="couple-tabs" role="tablist" aria-label="Elegir maleta de pareja" data-testid="couple-tabs">
+            {COUPLES.map((c) => {
+              const count = allIds.filter((id) => (checklistsByCouple[c.id] ?? []).includes(id)).length;
+              const active = c.id === couple;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  data-testid={`couple-tab-${c.id}`}
+                  className={`couple-tab ${active ? 'active' : ''}`}
+                  onClick={() => onSelectCouple(c.id)}
+                >
+                  <span className="ct-name">
+                    <span aria-hidden>{c.emoji}</span> {c.label}
+                  </span>
+                  <span className="ct-count">
+                    {count}/{total}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <p className={`sync-pill is-${syncStatus}`} data-testid="checklist-sync-status">
+            {syncText(syncStatus, activeCouple.label)}
+          </p>
+
           <div className="progress" aria-label={`${done} de ${total} listos`}>
             <div className="progress-bar" style={{ width: `${(done / total) * 100}%` }} />
             <span>

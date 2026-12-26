@@ -7,6 +7,23 @@ Base del viaje: **150 Van Ness Ave** (Hayes Valley / Civic Center).
 
 > ✨ **Regla de oro:** Nada es obligatorio: si un día quieren descansar, descansamos.
 
+![Mapa interactivo ilustrado en SVG de San Francisco](./docs/showcase/mapa-interactivo.png)
+
+## Capturas de pantalla
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="./docs/showcase/calendario-viaje.png" alt="Calendario de 16 días en San Francisco" />
+      <br /><sub><b>Calendario de 16 días</b> — Banner diario, filtros (Ciudad / En carro / En casa), maletas y Plan B</sub>
+    </td>
+    <td width="50%">
+      <img src="./docs/showcase/pasaporte-sf.png" alt="Pasaporte SF con sellos ilustrados y confeti" />
+      <br /><sub><b>Pasaporte SF</b> — 12 sellos ilustrados con confeti sincronizados en vivo entre los 6 celulares</sub>
+    </td>
+  </tr>
+</table>
+
 ---
 
 ## Qué incluye la app

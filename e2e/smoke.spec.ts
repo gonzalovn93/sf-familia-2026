@@ -26,9 +26,15 @@ test('mapa: loads with zero console errors and no layout overflow', async ({ pag
   const errors = trackErrors(page);
   await page.goto('/?hoy=2026-12-22');
   await expect(page.getByRole('heading', { name: /Bienvenidos a San Francisco/ })).toBeVisible();
-  await expect(page.getByText('Nada es obligatorio: si un día quieren descansar, descansamos.')).toBeVisible();
+  await expect(page.getByTestId('intro-postcard')).toContainText('Nada es obligatorio: si un día quieren descansar, descansamos.');
   await expect(page.getByTestId('map-svg')).toBeVisible();
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(400);
+  await shot(page, '00-intro-postcard');
+
+  // Dismiss intro postcard and verify ultra-light settled layout.
+  await page.getByRole('button', { name: 'Cerrar postal de bienvenida' }).click();
+  await expect(page.getByTestId('intro-postcard')).toHaveCount(0);
+  await page.waitForTimeout(500);
   await shot(page, '01-mapa-todos');
 
   const layout = await page.evaluate(() => {
@@ -57,6 +63,7 @@ test('mapa: loads with zero console errors and no layout overflow', async ({ pag
       svgInside: svg.left >= stage.left - 1 && svg.right <= stage.right + 1 && svg.top >= stage.top - 1 && svg.bottom <= stage.bottom + 1,
       stripVisible: strip.bottom <= window.innerHeight + 1,
       cardBelowHeader: card.top >= header.bottom - 1,
+      headerH: header.height,
       stageH: stage.height,
       avatarLoaded: !!avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0,
       overlaps,
@@ -66,7 +73,8 @@ test('mapa: loads with zero console errors and no layout overflow', async ({ pag
   expect(layout.svgInside).toBe(true);
   expect(layout.stripVisible).toBe(true);
   expect(layout.cardBelowHeader).toBe(true);
-  expect(layout.stageH).toBeGreaterThan(280);
+  expect(layout.headerH).toBeLessThanOrEqual(115);
+  expect(layout.stageH).toBeGreaterThan(580);
   expect(layout.avatarLoaded).toBe(true);
   expect(layout.overlaps).toEqual([]);
   expect(errors).toEqual([]);
@@ -87,6 +95,12 @@ test('mapa: selecting a day draws the route, pins and the travelling avatar', as
   await expect(page.locator('.vehicle-cablecar')).toHaveCount(1);
   await page.waitForTimeout(2600);
   await shot(page, '03-mapa-28dic');
+
+  // Also capture Day 1 (Sáb 26 Dic · Hoy) for 1:1 mobile header/map comparison.
+  await page.goto('/?hoy=2026-12-26&intro=0');
+  await expect(page.getByTestId('map-card')).toContainText('Conocemos la casa y el barrio');
+  await page.waitForTimeout(1600);
+  await shot(page, '03b-mapa-26dic-hoy');
   expect(errors).toEqual([]);
 });
 

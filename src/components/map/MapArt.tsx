@@ -473,7 +473,7 @@ function SouthSF() {
       {/* Twin Peaks + Sutro Tower */}
       <path d="M250,850 Q275,800 300,840 Q318,808 340,852 Z" fill="#C9DDA5" stroke="#7BA866" strokeWidth="1" />
       <path d="M282,826 v-26 M276,812 h12 M278,806 h8" stroke="#C0392B" strokeWidth="1.3" />
-      <Label x={300} y={866} size="xs">
+      <Label x={300} y={862} size="xs">
         Twin Peaks
       </Label>
       {/* Lake Merced */}
@@ -626,7 +626,7 @@ function EastBay() {
         <rect x="902" y="416" width="6" height="4" fill="#5B4A2F" />
         <path d="M899,412 L905,398 L911,412 Z" fill="#6FA38A" stroke={INK} strokeWidth=".8" />
         <rect x="893" y="442" width="24" height="4" fill="#E4D8BE" stroke={INK} strokeWidth=".6" />
-        <text x="905" y="456" fontSize="7" textAnchor="middle" fill="#2F5DA8" fontWeight="800" fontFamily="Fredoka, sans-serif">Cal</text>
+        <text x="905" y="456" fontSize="7" textAnchor="middle" fill="#2F5DA8" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">Cal</text>
       </g>
       {/* IKEA Emeryville */}
       <g {...lm('ikea')}>
@@ -704,7 +704,7 @@ function SouthBay() {
         <rect x="681" y="1374" width="11" height="4" fill="#EA4335" />
         <rect x="692" y="1374" width="11" height="4" fill="#FBBC05" />
         <rect x="703" y="1374" width="11" height="4" fill="#34A853" />
-        <text x="692" y="1389" fontSize="7" textAnchor="middle" fontWeight="800" fontFamily="Fredoka, sans-serif">
+        <text x="692" y="1389" fontSize="7" textAnchor="middle" fontWeight="800" fontFamily="'Plus Jakarta Sans', sans-serif">
           <tspan fill="#4285F4">G</tspan><tspan fill="#EA4335">o</tspan><tspan fill="#FBBC05">o</tspan><tspan fill="#4285F4">g</tspan><tspan fill="#34A853">l</tspan><tspan fill="#EA4335">e</tspan>
         </text>
         {['#4285F4', '#EA4335', '#FBBC05', '#34A853'].map((c, i) => (
@@ -859,7 +859,7 @@ function MapArtInner() {
         <circle className="home-glow" cx="410" cy="712" r="34" fill="url(#home-glow)" />
 
         {/* big labels */}
-        <Label x={360} y={905} size="xl" color="#144237">
+        <Label x={360} y={910} size="xl" color="#144237">
           SAN FRANCISCO
         </Label>
         <Label x={36} y={820} size="md" rotate={-90} color="#2F6B8A">

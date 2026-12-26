@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { FAMILY, GOLDEN_RULE, SEASON, TRIP_TITLE } from '../data/itinerary';
 import { usePhoto } from '../lib/photo';
 
 /** Illustrated cartoon of Gonza & Anita (used when no photo is available). */
@@ -77,8 +78,8 @@ export function CoupleFaceSvg({ r, cx = 0, cy = 0, ring = '#D9A441', ringWidth }
   );
 }
 
-/** Header avatar + small menu to swap the couple photo (saved on this device). */
-export function AvatarWithMenu() {
+/** Header avatar + postcard popover with welcome note, Regla de oro, and photo swap. */
+export function AvatarWithMenu({ size = 36, pulse = false }: { size?: number; pulse?: boolean }) {
   const { isCustom, setFromFile, reset } = usePhoto();
   const [open, setOpen] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -103,38 +104,50 @@ export function AvatarWithMenu() {
     <div className="avatar-menu" ref={boxRef}>
       <button
         type="button"
-        className="avatar-btn"
-        aria-haspopup="menu"
+        className={`avatar-btn ${pulse ? 'is-pulsing' : ''}`}
+        aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label="Foto de Gonza y Anita — cambiar foto"
+        aria-label="Bienvenida y foto de Gonza y Anita"
+        data-testid="avatar-btn"
         onClick={() => setOpen((o) => !o)}
       >
-        <CoupleAvatar size={54} />
+        <CoupleAvatar size={size} />
         <span className="avatar-camera" aria-hidden>
-          📷
+          ✨
         </span>
       </button>
       {open && (
-        <div className="avatar-pop" role="menu">
+        <div className="avatar-pop" role="dialog" aria-label="Postal de bienvenida">
+          <div className="avatar-pop-head">
+            <CoupleAvatar size={48} />
+            <div>
+              <p className="avatar-pop-kicker">{SEASON}</p>
+              <strong className="avatar-pop-heading">{TRIP_TITLE} 🎄</strong>
+              <p className="avatar-pop-sub">{FAMILY}</p>
+            </div>
+          </div>
+          <p className="avatar-pop-rule">
+            <span aria-hidden>✨</span> <strong>Regla de oro:</strong> {GOLDEN_RULE}
+          </p>
           <p className="avatar-pop-title">Con cariño, Gonza y Anita 💛</p>
-          <button type="button" role="menuitem" className="btn btn-gold" onClick={() => fileRef.current?.click()}>
-            📷 Cambiar foto
-          </button>
-          {isCustom && (
-            <button
-              type="button"
-              role="menuitem"
-              className="btn btn-ghost"
-              onClick={() => {
-                reset();
-                setMsg('Volvimos a la foto original');
-              }}
-            >
-              ↩️ Foto original
+          <div className="avatar-pop-actions">
+            <button type="button" className="btn btn-gold btn-sm" onClick={() => fileRef.current?.click()}>
+              📷 Cambiar foto
             </button>
-          )}
+            {isCustom && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm"
+                onClick={() => {
+                  reset();
+                  setMsg('Volvimos a la foto original');
+                }}
+              >
+                ↩️ Original
+              </button>
+            )}
+          </div>
           {msg && <p className="avatar-pop-msg">{msg}</p>}
-          <p className="avatar-pop-hint">La foto se guarda solo en este celular / compu.</p>
         </div>
       )}
       <input

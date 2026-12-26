@@ -68,24 +68,24 @@ export default function CartoonMapView({ selectedDate, onSelectDate, onOpenDay, 
     (d: TripDay | null, ms?: number) => {
       const { w, h } = pz.size;
       if (!w || !h) return;
-      const cardH = cardRef.current?.offsetHeight ?? 90;
+      const cardH = cardRef.current?.offsetHeight ?? 72;
       const cardW = cardRef.current?.offsetWidth ?? 0;
       const narrow = w < 700;
       const { fitK } = pz.limits();
       if (!d) {
-        // Whole map, leaving room for the intro card so nothing hides under it.
+        // Whole map, leaving room for the compact intro pill so nothing hides under it.
         const fitsBeside = w - cardW - 30 >= h * (MAP_W / MAP_H);
         const pad = fitsBeside || !narrow
           ? { top: 10, bottom: 10, left: fitsBeside ? cardW + 20 : 10, right: 10 }
-          : { top: cardH + 16, bottom: 8, left: 8, right: 8 };
+          : { top: cardH + 10, bottom: 6, left: 4, right: 4 };
         return pz.fitBounds({ minX: 0, minY: 0, maxX: MAP_W, maxY: MAP_H }, pad, { minK: fitK * 0.5, maxK: fitK, ms });
       }
       const pts = d.route.map((id) => pointOf(id)!).filter(Boolean);
       const pad = {
-        top: (narrow ? cardH + 16 : 24) + 70,
-        bottom: 34,
-        left: narrow ? 34 : Math.min(440, cardW + 40),
-        right: narrow ? 66 : 80,
+        top: (narrow ? cardH + 10 : 20) + 46,
+        bottom: 26,
+        left: narrow ? 26 : Math.min(420, cardW + 36),
+        right: narrow ? 52 : 76,
       };
       pz.fitBounds(boundsOf(pts), pad, { maxK: fitK * 6.5, ms });
     },
@@ -231,9 +231,9 @@ export default function CartoonMapView({ selectedDate, onSelectDate, onOpenDay, 
           ) : (
             <>
               <p className="intro-title">
-                <span aria-hidden>👋</span> ¡Hola, papás! Toquen un <b>día</b> o un <b>lugar</b>.
+                <span aria-hidden>👋</span> Toquen un <b>día</b> o un <b>lugar</b>
               </p>
-              <ul className="legend">
+              <ul className="legend" aria-label="Categorías">
                 {(['ciudad', 'carro', 'casa'] as const).map((c) => (
                   <li key={c}>
                     <i className="dot" style={{ background: CATEGORY_INFO[c].color }} /> {CATEGORY_INFO[c].short}

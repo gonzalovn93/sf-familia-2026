@@ -61,7 +61,7 @@ function Art({ id, c }: { id: StampId; c: string }): ReactNode {
           {[0, 60, 120, 180, 240, 300].map((a) => (
             <path key={a} d="M66 30 l0 -10" stroke={ink} strokeWidth="2.4" transform={`rotate(${a} 66 30)`} />
           ))}
-          <text x="50" y="74" textAnchor="middle" fontSize="20" fontWeight="800" fill={ink} fontFamily="Fredoka, sans-serif">
+          <text x="50" y="74" textAnchor="middle" fontSize="20" fontWeight="800" fill={ink} fontFamily="'Plus Jakarta Sans', sans-serif">
             2027
           </text>
         </g>
@@ -200,7 +200,7 @@ export default function StampArt({ stamp, stamped }: { stamp: Stamp; stamped: bo
       <g transform="translate(15 10) scale(0.75)">
         <Art id={stamp.id} c={stamp.color} />
       </g>
-      <text x="60" y="96" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={stamp.color} fontFamily="Fredoka, sans-serif" letterSpacing=".5">
+      <text x="60" y="96" textAnchor="middle" fontSize="8.5" fontWeight="800" fill={stamp.color} fontFamily="'Plus Jakarta Sans', sans-serif" letterSpacing=".5">
         SAN FRANCISCO
       </text>
     </svg>

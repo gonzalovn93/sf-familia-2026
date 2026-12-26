@@ -1,5 +1,6 @@
+import { useCallback, useEffect, useState } from 'react';
 import { FAMILY, GOLDEN_RULE, SEASON, TRIP_TITLE } from '../data/itinerary';
-import { AvatarWithMenu } from './CoupleAvatar';
+import { AvatarWithMenu, CoupleAvatar } from './CoupleAvatar';
 
 export type View = 'mapa' | 'calendario' | 'pasaporte';
 
@@ -10,21 +11,33 @@ const TABS: { id: View; icon: string; label: string; long?: string }[] = [
 ];
 
 function Garland() {
-  const bulbs = Array.from({ length: 52 }, (_, i) => i);
+  const bulbs = Array.from({ length: 28 }, (_, i) => i);
   const colors = ['#C0392B', '#D9A441', '#2E7D5B', '#FDF8EF', '#3A6FD8'];
-  const wire = bulbs.map((i) => `Q${i * 36 + 18},14 ${i * 36 + 36},2`).join(' ');
+  const wire = bulbs.map((i) => `Q${i * 36 + 18},13 ${i * 36 + 36},2`).join(' ');
   return (
-    <svg className="garland" viewBox="0 0 1872 28" preserveAspectRatio="xMidYMin slice" aria-hidden>
-      <path d={`M0,2 ${wire}`} stroke="#0B2A22" strokeWidth="1.6" fill="none" />
+    <svg className="garland" viewBox="0 0 1008 24" preserveAspectRatio="xMidYMin slice" aria-hidden>
+      <path d={`M0,2 ${wire}`} stroke="#0B2A22" strokeWidth="1.5" fill="none" />
       {bulbs.map((i) => (
-        <g key={i} className="bulb" style={{ animationDelay: `${(i % 7) * 0.35}s` }} transform={`translate(${i * 36 + 18},9)`}>
-          <rect x="-2.2" y="-1" width="4.4" height="4" rx="1" fill="#6b5a3a" />
-          <path d="M0,3 C5,6 5,15 0,18 C-5,15 -5,6 0,3Z" fill={colors[i % colors.length]} />
-          <ellipse cx="-1.4" cy="9" rx="1.1" ry="2.6" fill="#fff" opacity=".55" />
+        <g key={i} className="bulb" style={{ animationDelay: `${(i % 7) * 0.35}s` }} transform={`translate(${i * 36 + 18},8)`}>
+          <rect x="-2" y="-1" width="4" height="3.6" rx="1" fill="#6b5a3a" />
+          <path d="M0,2.6 C4.6,5.4 4.6,13.6 0,16.4 C-4.6,13.6 -4.6,5.4 0,2.6Z" fill={colors[i % colors.length]} />
+          <ellipse cx="-1.2" cy="8.2" rx="1" ry="2.2" fill="#fff" opacity=".55" />
         </g>
       ))}
     </svg>
   );
+}
+
+function shouldShowInitialIntro(): boolean {
+  if (typeof window === 'undefined') return false;
+  const param = new URLSearchParams(window.location.search).get('intro');
+  if (param === '0') return false;
+  if (param === '1') return true;
+  try {
+    return sessionStorage.getItem('sfv-intro-seen') !== '1';
+  } catch {
+    return false;
+  }
 }
 
 interface Props {
@@ -36,18 +49,86 @@ interface Props {
 }
 
 export default function Header({ view, onView, large, onLarge, onOpenShare }: Props) {
+  const [introState, setIntroState] = useState<'visible' | 'tucking' | 'gone'>(() =>
+    shouldShowInitialIntro() ? 'visible' : 'gone',
+  );
+  const [avatarPulse, setAvatarPulse] = useState(false);
+  const [revealRow, setRevealRow] = useState(true);
+
+  const dismissIntro = useCallback(() => {
+    setIntroState((prev) => {
+      if (prev !== 'visible') return prev;
+      setAvatarPulse(true);
+      return 'tucking';
+    });
+  }, []);
+
+  useEffect(() => {
+    if (introState !== 'visible') return;
+    try {
+      sessionStorage.setItem('sfv-intro-seen', '1');
+    } catch {
+      /* ignore private storage errors */
+    }
+    const autoTimer = window.setTimeout(dismissIntro, 2800);
+    const onInteract = () => dismissIntro();
+    window.addEventListener('pointerdown', onInteract, { passive: true });
+    window.addEventListener('wheel', onInteract, { passive: true });
+    window.addEventListener('scroll', onInteract, { passive: true });
+    window.addEventListener('keydown', onInteract);
+    return () => {
+      window.clearTimeout(autoTimer);
+      window.removeEventListener('pointerdown', onInteract);
+      window.removeEventListener('wheel', onInteract);
+      window.removeEventListener('scroll', onInteract);
+      window.removeEventListener('keydown', onInteract);
+    };
+  }, [introState, dismissIntro]);
+
+  useEffect(() => {
+    if (introState !== 'tucking') return;
+    const doneTimer = window.setTimeout(() => setIntroState('gone'), 360);
+    const pulseTimer = window.setTimeout(() => setAvatarPulse(false), 1200);
+    return () => {
+      window.clearTimeout(doneTimer);
+      window.clearTimeout(pulseTimer);
+    };
+  }, [introState]);
+
+  // On scrollable pages (Calendario / Pasaporte), let Row 1 slide away while scrolling down
+  // and reappear immediately on any upward scroll.
+  useEffect(() => {
+    if (view === 'mapa') {
+      setRevealRow(true);
+      return;
+    }
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const y = Math.max(0, Math.min(window.scrollY, maxScroll));
+      if (y <= 24) {
+        setRevealRow(true);
+      } else if (y > lastY + 4 && y > 52) {
+        setRevealRow(false);
+      } else if (y < lastY - 6) {
+        setRevealRow(true);
+      }
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [view]);
+
   return (
-    <header className="app-header">
-      <Garland />
+    <header className={`app-header ${view !== 'mapa' && !revealRow ? 'is-compact' : ''}`} data-testid="app-header">
+      <div className="festive-edge" aria-hidden />
       <div className="header-row">
-        <AvatarWithMenu />
+        <AvatarWithMenu size={36} pulse={avatarPulse} />
         <div className="titles">
-          <h1>
-            {TRIP_TITLE} <span aria-hidden>🌉</span>
+          <h1 aria-label={TRIP_TITLE}>
+            San Francisco <span aria-hidden>🌉</span>
           </h1>
-          <p className="subtitle">
-            {FAMILY} · <span className="nowrap">{SEASON}</span>
-          </p>
+          <p className="subtitle">26 Dic – 10 Ene · En familia</p>
         </div>
         <div className="header-controls">
           <button
@@ -57,7 +138,7 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
             aria-label="Compartir guía y código QR"
             data-testid="open-share-btn"
           >
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <circle cx="18" cy="5" r="3" />
               <circle cx="6" cy="12" r="3" />
               <circle cx="18" cy="19" r="3" />
@@ -76,9 +157,7 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
           </div>
         </div>
       </div>
-      <p className="golden-rule">
-        <span aria-hidden>✨</span> <strong>Regla de oro:</strong> {GOLDEN_RULE}
-      </p>
+
       <nav
         className="view-switch"
         role="tablist"
@@ -105,6 +184,36 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
           </button>
         ))}
       </nav>
+
+      {introState !== 'gone' && (
+        <aside
+          className={`intro-postcard ${introState === 'tucking' ? 'is-tucking' : ''}`}
+          aria-label="Postal de bienvenida"
+          data-testid="intro-postcard"
+        >
+          <Garland />
+          <div className="intro-postcard-body">
+            <CoupleAvatar size={46} />
+            <div className="intro-postcard-copy">
+              <p className="intro-kicker">
+                {FAMILY} · {SEASON}
+              </p>
+              <p className="intro-heading">🎄 {TRIP_TITLE}</p>
+              <p className="intro-rule">
+                <span aria-hidden>✨</span> <strong>Regla de oro:</strong> {GOLDEN_RULE}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="intro-close"
+              onClick={dismissIntro}
+              aria-label="Cerrar postal de bienvenida"
+            >
+              ✕
+            </button>
+          </div>
+        </aside>
+      )}
     </header>
   );
 }

@@ -236,9 +236,9 @@ export default function CalendarView({ onOpenDay, onShowOnMap, onOpenExtra, isVi
 
   const filters: { id: Filter; label: string; color?: string }[] = [
     { id: 'todos', label: 'Todos' },
-    { id: 'ciudad', label: CATEGORY_INFO.ciudad.label, color: CATEGORY_INFO.ciudad.color },
-    { id: 'carro', label: CATEGORY_INFO.carro.label, color: CATEGORY_INFO.carro.color },
-    { id: 'casa', label: CATEGORY_INFO.casa.label, color: CATEGORY_INFO.casa.color },
+    { id: 'ciudad', label: CATEGORY_INFO.ciudad.short, color: CATEGORY_INFO.ciudad.color },
+    { id: 'carro', label: CATEGORY_INFO.carro.short, color: CATEGORY_INFO.carro.color },
+    { id: 'casa', label: CATEGORY_INFO.casa.short, color: CATEGORY_INFO.casa.color },
   ];
 
   return (

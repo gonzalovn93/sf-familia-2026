@@ -209,7 +209,7 @@ export const DAYS: TripDay[] = [
         note: 'Salimos 6:15pm con abrigo bonito · entradas ya compradas', stamp: 'cascanueces',
       },
     ],
-    ojo: 'Zapatos cómodos para caminar, hace frío.',
+    ojo: 'Sin despertador después del vuelo · zapatos cómodos para caminar, hace frío.',
     route: ['home', 'cityhall', 'hayes', 'opera', 'home'],
   },
   {

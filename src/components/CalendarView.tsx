@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CATEGORY_INFO, DAYS, DAY_BY_DATE, FINAL_MESSAGE, itemKey, type Category, type TripDay } from '../data/itinerary';
 import { TRIP_START_MS, countdownParts, overrideToday, tripStatus, weekdayOf } from '../lib/dates';
+import type { CoupleId } from '../lib/familySync';
 import type { ExtraMode } from './ChecklistDrawer';
 import SurpriseCard from './SurpriseCard';
 import { CoupleAvatar } from './CoupleAvatar';
@@ -10,20 +11,75 @@ interface Props {
   onShowOnMap: (date: string) => void;
   onOpenExtra: (m: ExtraMode) => void;
   isVisited: (key: string) => boolean;
+  couple?: CoupleId;
 }
 
 type Filter = 'todos' | Category;
 const WEEK = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
 
-function CountdownBanner({ onOpenDay, onShowOnMap }: Pick<Props, 'onOpenDay' | 'onShowOnMap'>) {
+function CountdownBanner({
+  onOpenDay,
+  onShowOnMap,
+  onOpenExtra,
+  couple,
+}: Pick<Props, 'onOpenDay' | 'onShowOnMap' | 'onOpenExtra' | 'couple'>) {
   const status = tripStatus();
   const [now, setNow] = useState(() => Date.now());
-  const live = status.phase === 'before' && !overrideToday();
+  const live = status.phase === 'before' && status.daysLeft > 1 && !overrideToday();
   useEffect(() => {
     if (!live) return;
     const t = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(t);
   }, [live]);
+
+  if (status.phase === 'before' && status.daysLeft === 1) {
+    if (couple === 'julio-anamaria') {
+      return (
+        <section className="today-banner is-before" data-testid="today-banner">
+          <span className="tb-emoji" aria-hidden>
+            ✈️
+          </span>
+          <div>
+            <p className="tb-kicker">Cuenta regresiva · 150 Van Ness</p>
+            <h2>¡Los esperamos este domingo 27 en San Francisco!</h2>
+            <p className="tb-sub">
+              Esta noche llegan Pilar y Rolando, y el domingo por fin estamos los seis juntos para pizza night en el depa 🍕💛
+            </p>
+            <div className="tb-actions">
+              <button type="button" className="btn btn-gold" onClick={() => onOpenExtra('checklist')}>
+                Revisar maleta 🧳
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => onOpenDay('2026-12-27')}>
+                Ver domingo 27 📋
+              </button>
+            </div>
+          </div>
+        </section>
+      );
+    }
+    return (
+      <section className="today-banner is-before" data-testid="today-banner">
+        <span className="tb-emoji" aria-hidden>
+          🏠
+        </span>
+        <div>
+          <p className="tb-kicker">Esta noche en casa · 150 Van Ness</p>
+          <h2>¡Bienvenidos hoy a San Francisco!</h2>
+          <p className="tb-sub">
+            Esta noche solo toca descansar rico del vuelo largo 💛 Mañana sábado 26 arrancamos con calma por el barrio (y el domingo 27 se suman Julio y Ana Maria).
+          </p>
+          <div className="tb-actions">
+            <button type="button" className="btn btn-gold" onClick={() => onOpenDay('2026-12-26')}>
+              Ver mañana (Sáb 26) 📋
+            </button>
+            <button type="button" className="btn btn-ghost" onClick={() => onShowOnMap('2026-12-26')}>
+              Ver en el mapa 🗺️
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (status.phase === 'before') {
     const p = countdownParts(TRIP_START_MS - now);
@@ -35,7 +91,7 @@ function CountdownBanner({ onOpenDay, onShowOnMap }: Pick<Props, 'onOpenDay' | '
         <div>
           <p className="tb-kicker">Cuenta regresiva</p>
           <h2>
-            ¡Faltan {status.daysLeft} {status.daysLeft === 1 ? 'día' : 'días'} para que lleguen!
+            ¡{status.daysLeft === 1 ? 'Falta 1 día' : `Faltan ${status.daysLeft} días`} para que lleguen!
           </h2>
           {live && (
             <p className="tb-clock" aria-live="off">
@@ -153,7 +209,7 @@ function DayCard({ d, today, onOpenDay, onShowOnMap, isVisited }: { d: TripDay; 
 }
 
 /** 📅 Calendar: countdown, 16-day grid, filters and printed-style daily cards. */
-export default function CalendarView({ onOpenDay, onShowOnMap, onOpenExtra, isVisited }: Props) {
+export default function CalendarView({ onOpenDay, onShowOnMap, onOpenExtra, isVisited, couple }: Props) {
   const [filter, setFilter] = useState<Filter>('todos');
   const status = tripStatus();
   const today = status.phase === 'during' ? status.date : null;
@@ -187,7 +243,7 @@ export default function CalendarView({ onOpenDay, onShowOnMap, onOpenExtra, isVi
 
   return (
     <section className="calendar-view page" aria-label="Calendario">
-      <CountdownBanner onOpenDay={onOpenDay} onShowOnMap={onShowOnMap} />
+      <CountdownBanner onOpenDay={onOpenDay} onShowOnMap={onShowOnMap} onOpenExtra={onOpenExtra} couple={couple} />
 
       <div className="quick-btns">
         <button type="button" className="quick-btn" onClick={() => onOpenExtra('checklist')}>

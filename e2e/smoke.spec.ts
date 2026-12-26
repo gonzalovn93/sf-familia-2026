@@ -205,10 +205,16 @@ test('calendario: countdown, filters and "Ver en el mapa"', async ({ page }) => 
 });
 
 test('calendario: during the trip "Hoy" highlights the active day', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?hoy=2026-12-25&pareja=pilar#calendario');
+  await expect(page.getByTestId('today-banner')).toContainText('¡Bienvenidos hoy a San Francisco!');
+  await page.goto('/?hoy=2026-12-25&pareja=julio#calendario');
+  await expect(page.getByTestId('today-banner')).toContainText('¡Los esperamos este domingo 27 en San Francisco!');
   await page.goto('/?hoy=2026-12-29#calendario');
   await expect(page.getByTestId('today-banner')).toContainText('Mar 29 Dic: Chinatown y North Beach');
   await expect(page.locator('.cal-cell.is-today')).toHaveCount(1);
   await expect(page.locator('#card-2026-12-29')).toHaveClass(/is-today/);
+  expect(errors).toEqual([]);
 });
 
 test('sorpresa 8 Ene: mystery card reveals the teaser only', async ({ page }) => {

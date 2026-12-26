@@ -115,6 +115,7 @@ export default function App() {
             onShowOnMap={(d) => goView('mapa', d)}
             onOpenExtra={setExtra}
             isVisited={sync.visited.has}
+            couple={sync.couple}
           />
         )}
         {view === 'pasaporte' && (

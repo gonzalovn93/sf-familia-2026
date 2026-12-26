@@ -158,9 +158,9 @@ button {
 .header-row {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-height: var(--header-row-h);
-  padding: 5px 10px 3px;
+  padding: 5px 8px 3px;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -171,7 +171,7 @@ button {
 .app-header h1 {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.06em;
+  font-size: 1.03em;
   line-height: 1.1;
   margin: 0;
   letter-spacing: -0.01em;
@@ -179,11 +179,16 @@ button {
 }
 .subtitle {
   margin: 1px 0 0;
-  font-size: 0.7em;
+  font-size: 0.68em;
   font-weight: 500;
   color: #ead9ab;
   line-height: 1.18;
   white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .subtitle {
+    display: none;
+  }
 }
 .text-toggle {
   display: flex;
@@ -2260,52 +2265,251 @@ button {
   }
 }
 
-/* ---------- Sharing, Live Sync & Couple Checklists --------------------- */
+/* ---------- Sharing, SF History Facts, Live Sync & Checklists ---------- */
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
 }
+.fact-pill,
 .share-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0 8px;
+  gap: 5px;
+  min-width: 33px;
+  min-height: 33px;
+  padding: 0 7px;
   border-radius: 999px;
   border: 1.5px solid rgba(217, 164, 65, 0.75);
   background: rgba(217, 164, 65, 0.16);
   color: var(--paper);
-  font: 700 0.82em var(--font-sans);
+  font: 700 0.8em var(--font-sans);
   cursor: pointer;
   transition: transform 0.12s, background 0.2s;
 }
+.fact-pill.is-open {
+  background: var(--gold);
+  border-color: var(--gold-2);
+  color: var(--forest);
+}
+.fact-pill::after,
 .share-pill::after {
   content: '';
   position: absolute;
-  inset: -5px;
+  inset: -5px -2px;
 }
+.fact-pill:hover,
 .share-pill:hover {
   background: rgba(217, 164, 65, 0.3);
 }
+.fact-pill.is-open:hover {
+  background: var(--gold);
+}
+.fact-pill:active,
 .share-pill:active {
   transform: scale(0.96);
 }
+.fact-pill-label,
 .share-pill-label {
   display: none;
 }
+.fact-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold-2);
+  border: 2px solid var(--forest);
+  box-shadow: 0 0 0 2px rgba(242, 201, 76, 0.38);
+  animation: glow 2s ease-in-out infinite;
+}
 @media (min-width: 640px) {
+  .fact-pill-label,
   .share-pill-label {
     display: inline;
   }
+  .fact-pill,
   .share-pill {
     min-height: 38px;
     padding: 0 13px;
   }
+}
+
+/* Daily SF Fact popover */
+.daily-fact-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 10px;
+  right: 10px;
+  max-width: 410px;
+  margin-left: auto;
+  z-index: 50;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--gold);
+  border-radius: 18px;
+  padding: 12px 13px;
+  box-shadow: var(--shadow-lg);
+  animation: pop 0.18s ease-out;
+}
+@media (min-width: 640px) {
+  .daily-fact-pop {
+    left: auto;
+    right: 16px;
+    width: 390px;
+  }
+}
+.dfp-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dfp-kicker {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold-dark);
+}
+.dfp-title {
+  display: block;
+  margin-top: 2px;
+  font: 700 1.02rem var(--font-display);
+  line-height: 1.18;
+  color: var(--forest);
+}
+.dfp-close {
+  width: 32px;
+  height: 32px;
+  font-size: 0.88rem;
+}
+.dfp-body {
+  margin: 8px 0 10px;
+  padding: 9px 11px;
+  background: #fff8e6;
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  font-size: 0.86rem;
+  line-height: 1.44;
+  color: var(--ink);
+}
+.dfp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dfp-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper-2);
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+.dfp-step {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 66, 55, 0.22);
+  background: #fff;
+  color: var(--forest);
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+.dfp-count {
+  font: 700 0.74rem var(--font-sans);
+  color: var(--forest);
+  min-width: 44px;
+  text-align: center;
+}
+
+/* Collapsible SF History disclosure inside DayDetailDrawer & Plan B */
+.day-meta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.day-meta-actions > * {
+  flex: 1 1 auto;
+}
+.btn.is-active-fact {
+  background: #fff6da;
+  border-color: var(--gold);
+  color: var(--forest);
+}
+details.stop-fact {
+  margin-top: 8px;
+}
+details.stop-fact > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #fbf3de;
+  border: 1px dashed #d7b15e;
+  color: var(--forest);
+  font: 700 0.78rem var(--font-sans);
+  cursor: pointer;
+  user-select: none;
+}
+details.stop-fact > summary::-webkit-details-marker {
+  display: none;
+}
+details.stop-fact > summary::before {
+  content: '▸';
+  display: inline-block;
+  font-size: 0.85em;
+  color: var(--gold-dark);
+  transition: transform 0.18s ease;
+}
+details.stop-fact[open] > summary {
+  background: #fff4d2;
+  border-style: solid;
+}
+details.stop-fact[open] > summary::before {
+  transform: rotate(90deg);
+}
+details.stop-fact::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+@media (prefers-reduced-motion: no-preference) {
+  details.stop-fact::details-content {
+    transition: block-size 0.24s ease, content-visibility 0.24s ease allow-discrete;
+  }
+}
+.stop-fact-body {
+  margin-top: 6px;
+  padding: 8px 11px;
+  background: #fff9eb;
+  border-left: 3.5px solid var(--gold);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  line-height: 1.44;
+  color: var(--ink);
+}
+.stop-fact-body p {
+  margin: 0;
+}
+.stop-fact-body p + p {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+.stop-fact-body strong {
+  color: var(--forest);
 }
 
 .btn-whatsapp {

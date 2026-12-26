@@ -330,3 +330,41 @@ test('compartir: WhatsApp links, QR code and per-day WhatsApp share work cleanly
   await expect(page.getByTestId('share-day-wa')).toHaveAttribute('href', /wa\.me.*Muir%20Woods/);
   expect(errors).toEqual([]);
 });
+
+test('historia SF: daily 💡 notification popover and per-stop "¿Sabías que…?" disclosures work cleanly', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?hoy=2026-12-26&intro=0');
+
+  // Unread daily dot appears initially for Dec 26.
+  await expect(page.getByTestId('daily-fact-dot')).toBeVisible();
+  await page.getByTestId('daily-fact-btn').click();
+
+  const pop = page.getByTestId('daily-fact-pop');
+  await expect(pop).toBeVisible();
+  await expect(pop).toContainText('Cascanueces');
+  await expect(page.getByTestId('daily-fact-dot')).toHaveCount(0);
+  await page.waitForTimeout(250);
+  await shot(page, '14-historia-dia-pop');
+
+  // Cycle to the next landmark fact of today (Hayes Valley -> demolished elevated freeway).
+  await page.getByTestId('daily-fact-next').click();
+  await expect(pop).toContainText('autopista elevada');
+
+  // Jump straight into the DayDetailDrawer with that stop's story auto-expanded!
+  await page.getByTestId('daily-fact-open-day').click();
+  const drawer = page.getByTestId('day-drawer');
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByTestId('stop-fact-2026-12-26#0')).toHaveAttribute('open', '');
+  await page.waitForTimeout(450);
+  await shot(page, '15-historia-drawer');
+
+  // Toggle all stories on/off with the "📖 Historias" header button.
+  await drawer.getByTestId('toggle-all-facts').click();
+  await expect(drawer.getByTestId('stop-fact-2026-12-26#4')).toHaveAttribute('open', '');
+  await drawer.getByTestId('toggle-all-facts').click();
+  await expect(drawer.getByTestId('stop-fact-2026-12-26#4')).not.toHaveAttribute('open', '');
+
+  const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflowX).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});

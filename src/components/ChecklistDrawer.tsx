@@ -1,4 +1,5 @@
 import { CHECKLIST, GOLDEN_RULE, PLAN_B } from '../data/itinerary';
+import { PLAN_B_FACTS } from '../data/sfFacts';
 import { COUPLES, type CoupleId, type SyncStatus } from '../lib/familySync';
 import { mapsUrl } from '../lib/maps';
 import Sheet from './Sheet';
@@ -78,6 +79,16 @@ export default function ChecklistDrawer({
                     <a className="btn btn-maps btn-sm" href={mapsUrl(p.lat, p.lng)} target="_blank" rel="noopener noreferrer">
                       📍 Abrir en Google Maps
                     </a>
+                  )}
+                  {PLAN_B_FACTS[p.id] && (
+                    <details className="stop-fact">
+                      <summary>
+                        <span aria-hidden>📖</span> ¿Sabías que…?
+                      </summary>
+                      <div className="stop-fact-body">
+                        <p>{PLAN_B_FACTS[p.id]}</p>
+                      </div>
+                    </details>
                   )}
                 </div>
               </li>

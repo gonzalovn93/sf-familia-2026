@@ -40,6 +40,10 @@ export default function App() {
   const [large, setLarge] = useLocalStorage<boolean>('sfv-large-text', false);
 
   const sync = useFamilySync();
+  const status = tripStatus();
+  const activeFactDate =
+    (view === 'mapa' && mapDate ? mapDate : null) ??
+    (status.phase === 'during' ? status.date : DAYS[0].date);
 
   useEffect(() => {
     document.documentElement.dataset.text = large ? 'lg' : 'md';
@@ -104,6 +108,8 @@ export default function App() {
         large={large}
         onLarge={setLarge}
         onOpenShare={() => setShareOpen(true)}
+        activeDate={activeFactDate}
+        onOpenDay={openDay}
       />
       <main id="main" className="main" role="tabpanel" aria-labelledby={`tab-${view}`}>
         {view === 'mapa' && (

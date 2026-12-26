@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
-import { FAMILY, GOLDEN_RULE, SEASON, TRIP_TITLE } from '../data/itinerary';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DAYS, DAY_BY_DATE, FAMILY, GOLDEN_RULE, SEASON, TRIP_TITLE } from '../data/itinerary';
+import { factsForDay } from '../data/sfFacts';
+import { useLocalStorage } from '../hooks/useLocalStorage';
 import { AvatarWithMenu, CoupleAvatar } from './CoupleAvatar';
 
 export type View = 'mapa' | 'calendario' | 'pasaporte';
@@ -46,14 +48,31 @@ interface Props {
   large: boolean;
   onLarge: (large: boolean) => void;
   onOpenShare: () => void;
+  activeDate: string;
+  onOpenDay: (date: string, focus?: string | null) => void;
 }
 
-export default function Header({ view, onView, large, onLarge, onOpenShare }: Props) {
+export default function Header({ view, onView, large, onLarge, onOpenShare, activeDate, onOpenDay }: Props) {
   const [introState, setIntroState] = useState<'visible' | 'tucking' | 'gone'>(() =>
     shouldShowInitialIntro() ? 'visible' : 'gone',
   );
   const [avatarPulse, setAvatarPulse] = useState(false);
   const [revealRow, setRevealRow] = useState(true);
+  const [factOpen, setFactOpen] = useState(false);
+  const [factIdx, setFactIdx] = useState(0);
+  const [seenFactDate, setSeenFactDate] = useLocalStorage<string>('sfv-fact-seen', '');
+
+  const factBtnRef = useRef<HTMLButtonElement>(null);
+  const factPopRef = useRef<HTMLDivElement>(null);
+
+  const activeDay = DAY_BY_DATE[activeDate] ?? DAYS[0];
+  const dayFacts = useMemo(() => factsForDay(activeDay), [activeDay]);
+  const currentFact = dayFacts[factIdx % Math.max(1, dayFacts.length)] ?? null;
+  const hasUnreadFact = seenFactDate !== activeDay.date;
+
+  useEffect(() => {
+    setFactIdx(0);
+  }, [activeDay.date]);
 
   const dismissIntro = useCallback(() => {
     setIntroState((prev) => {
@@ -95,6 +114,24 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
     };
   }, [introState]);
 
+  useEffect(() => {
+    if (!factOpen) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (factPopRef.current?.contains(target) || factBtnRef.current?.contains(target)) return;
+      setFactOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFactOpen(false);
+    };
+    window.addEventListener('pointerdown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [factOpen]);
+
   // On scrollable pages (Calendario / Pasaporte), let Row 1 slide away while scrolling down
   // and reappear immediately on any upward scroll.
   useEffect(() => {
@@ -119,6 +156,14 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
     return () => window.removeEventListener('scroll', onScroll);
   }, [view]);
 
+  const toggleFactPop = () => {
+    setFactOpen((prev) => {
+      const next = !prev;
+      if (next) setSeenFactDate(activeDay.date);
+      return next;
+    });
+  };
+
   return (
     <header className={`app-header ${view !== 'mapa' && !revealRow ? 'is-compact' : ''}`} data-testid="app-header">
       <div className="festive-edge" aria-hidden />
@@ -131,6 +176,22 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
           <p className="subtitle">26 Dic – 10 Ene · En familia</p>
         </div>
         <div className="header-controls">
+          {currentFact && (
+            <button
+              ref={factBtnRef}
+              type="button"
+              className={`fact-pill ${factOpen ? 'is-open' : ''}`}
+              onClick={toggleFactPop}
+              aria-haspopup="dialog"
+              aria-expanded={factOpen}
+              aria-label={`Historia de San Francisco para ${activeDay.label}`}
+              data-testid="daily-fact-btn"
+            >
+              <span aria-hidden>💡</span>
+              <span className="fact-pill-label">Historia</span>
+              {hasUnreadFact && <span className="fact-dot" data-testid="daily-fact-dot" aria-hidden />}
+            </button>
+          )}
           <button
             type="button"
             className="share-pill"
@@ -138,7 +199,7 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
             aria-label="Compartir guía y código QR"
             data-testid="open-share-btn"
           >
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <circle cx="18" cy="5" r="3" />
               <circle cx="6" cy="12" r="3" />
               <circle cx="18" cy="19" r="3" />
@@ -185,7 +246,72 @@ export default function Header({ view, onView, large, onLarge, onOpenShare }: Pr
         ))}
       </nav>
 
-      {introState !== 'gone' && (
+      {factOpen && currentFact && (
+        <div
+          ref={factPopRef}
+          className="daily-fact-pop"
+          role="dialog"
+          aria-label={`Dato curioso de ${activeDay.label}`}
+          data-testid="daily-fact-pop"
+        >
+          <div className="dfp-head">
+            <div>
+              <p className="dfp-kicker">
+                💡 ¿Sabías que…? · {activeDay.label}
+              </p>
+              <strong className="dfp-title">
+                <span aria-hidden>{currentFact.emoji}</span> {currentFact.name}
+              </strong>
+            </div>
+            <button type="button" className="icon-btn dfp-close" onClick={() => setFactOpen(false)} aria-label="Cerrar dato curioso">
+              ✕
+            </button>
+          </div>
+          <p className="dfp-body">{currentFact.fact}</p>
+          <div className="dfp-foot">
+            {dayFacts.length > 1 ? (
+              <div className="dfp-pager" role="group" aria-label="Más lugares de este día">
+                <button
+                  type="button"
+                  className="dfp-step"
+                  onClick={() => setFactIdx((i) => (i - 1 + dayFacts.length) % dayFacts.length)}
+                  aria-label="Dato anterior"
+                  data-testid="daily-fact-prev"
+                >
+                  ◀
+                </button>
+                <span className="dfp-count" data-testid="daily-fact-count">
+                  {(factIdx % dayFacts.length) + 1} de {dayFacts.length}
+                </span>
+                <button
+                  type="button"
+                  className="dfp-step"
+                  onClick={() => setFactIdx((i) => (i + 1) % dayFacts.length)}
+                  aria-label="Siguiente dato"
+                  data-testid="daily-fact-next"
+                >
+                  ▶
+                </button>
+              </div>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              className="btn btn-gold btn-sm"
+              data-testid="daily-fact-open-day"
+              onClick={() => {
+                setFactOpen(false);
+                onOpenDay(activeDay.date, currentFact.landmarkId);
+              }}
+            >
+              Ver en el día 📋
+            </button>
+          </div>
+        </div>
+      )}
+
+      {introState !== 'gone' && !factOpen && (
         <aside
           className={`intro-postcard ${introState === 'tucking' ? 'is-tucking' : ''}`}
           aria-label="Postal de bienvenida"

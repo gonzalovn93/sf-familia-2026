@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORY_INFO, DAYS, LANDMARK_BY_ID, STAMPS, itemKey, type TripDay } from '../data/itinerary';
+import { factsForPlaces } from '../data/sfFacts';
 import { landmarkMapsUrl } from '../lib/maps';
 import { dayPlanWhatsAppUrl } from '../lib/share';
 import Sheet from './Sheet';
@@ -17,9 +18,34 @@ interface Props {
   onShowOnMap: (date: string) => void;
 }
 
-/** Rich day detail: full schedule, Ojo tip, who's joining, stamps, WhatsApp day share, and Google Maps. */
+/** Rich day detail: full schedule, SF history toggles, Ojo tip, who's joining, stamps, WhatsApp day share, and Google Maps. */
 export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVisited, onClose, onNavigate, onShowOnMap }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
+  const [openFacts, setOpenFacts] = useState<Record<string, boolean>>({});
+
+  // Keys of stops on this day that have at least one SF historical fact.
+  const factStopKeys = useMemo(() => {
+    if (!day) return [];
+    return day.schedule
+      .map((s, i) => (factsForPlaces(s.places).length > 0 ? itemKey(day.date, i) : null))
+      .filter((k): k is string => k !== null);
+  }, [day]);
+
+  useEffect(() => {
+    if (!day) {
+      setOpenFacts({});
+      return;
+    }
+    const next: Record<string, boolean> = {};
+    if (focusPlace) {
+      day.schedule.forEach((s, i) => {
+        if (s.places?.includes(focusPlace) && factsForPlaces(s.places).length > 0) {
+          next[itemKey(day.date, i)] = true;
+        }
+      });
+    }
+    setOpenFacts(next);
+  }, [day?.date, focusPlace, day]);
 
   useEffect(() => {
     if (!day || !focusPlace) return;
@@ -42,6 +68,16 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
   const cat = CATEGORY_INFO[day.category];
   const stampItemIdx = day.schedule.findIndex((s) => s.stamp);
   const stamp = stampItemIdx >= 0 ? STAMPS.find((s) => s.id === day.schedule[stampItemIdx].stamp)! : null;
+
+  const allFactsOpen = factStopKeys.length > 0 && factStopKeys.every((k) => openFacts[k]);
+  const toggleAllFacts = () => {
+    const target = !allFactsOpen;
+    const nextState: Record<string, boolean> = {};
+    if (target) {
+      for (const k of factStopKeys) nextState[k] = true;
+    }
+    setOpenFacts(nextState);
+  };
 
   return (
     <Sheet
@@ -85,21 +121,35 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
         <p className="quienes">
           <span aria-hidden>👨‍👩‍👧‍👦</span> <strong>¿Quiénes van?</strong> {day.quienes}
         </p>
-        <a
-          className="btn btn-sm btn-whatsapp"
-          href={dayPlanWhatsAppUrl(day)}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-testid="share-day-wa"
-        >
-          📲 Enviar este día por WhatsApp
-        </a>
+        <div className="day-meta-actions">
+          {factStopKeys.length > 0 && (
+            <button
+              type="button"
+              className={`btn btn-sm btn-ghost ${allFactsOpen ? 'is-active-fact' : ''}`}
+              aria-pressed={allFactsOpen}
+              onClick={toggleAllFacts}
+              data-testid="toggle-all-facts"
+            >
+              📖 {allFactsOpen ? 'Ocultar historias' : 'Historias'}
+            </button>
+          )}
+          <a
+            className="btn btn-sm btn-whatsapp"
+            href={dayPlanWhatsAppUrl(day)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="share-day-wa"
+          >
+            📲 Enviar día
+          </a>
+        </div>
       </div>
 
       <ol className="timeline" ref={listRef}>
         {day.schedule.map((s, i) => {
           const key = itemKey(day.date, i);
           const visited = isVisited(key);
+          const stopFacts = factsForPlaces(s.places);
           return (
             <li key={key} className={`stop ${visited ? 'is-visited' : ''}`} data-places={(s.places ?? []).join(' ')}>
               <span className="stop-time">{s.time}</span>
@@ -141,6 +191,36 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
                     {visited ? '✅ ¡Visitado!' : '🔖 Marcar visitado'}
                   </button>
                 </div>
+
+                {stopFacts.length > 0 && (
+                  <details
+                    className="stop-fact"
+                    open={Boolean(openFacts[key])}
+                    data-testid={`stop-fact-${key}`}
+                    onToggle={(e) => {
+                      const isOpen = (e.currentTarget as HTMLDetailsElement).open;
+                      setOpenFacts((curr) => (Boolean(curr[key]) === isOpen ? curr : { ...curr, [key]: isOpen }));
+                    }}
+                  >
+                    <summary>
+                      <span aria-hidden>📖</span>{' '}
+                      {stopFacts.length > 1 ? `¿Sabías que…? (${stopFacts.length} lugares)` : '¿Sabías que…?'}
+                    </summary>
+                    <div className="stop-fact-body">
+                      {stopFacts.map((f) => (
+                        <p key={f.landmarkId}>
+                          {stopFacts.length > 1 && (
+                            <strong>
+                              {f.emoji} {f.shortName}:{' '}
+                            </strong>
+                          )}
+                          {f.fact}
+                        </p>
+                      ))}
+                    </div>
+                  </details>
+                )}
+
                 {visited && (
                   <span className="rubber-stamp" aria-hidden>
                     ¡Visitado!

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CATEGORY_INFO, DAYS, DAY_BY_DATE, FINAL_MESSAGE, itemKey, type Category, type TripDay } from '../data/itinerary';
+import { CATEGORY_INFO, DAYS, DAY_BY_DATE, EXTRA_DAYS, FINAL_MESSAGE, itemKey, type Category, type TripDay } from '../data/itinerary';
 import { TRIP_START_MS, countdownParts, overrideToday, tripStatus, weekdayOf } from '../lib/dates';
 import type { CoupleId } from '../lib/familySync';
 import type { ExtraMode } from './ChecklistDrawer';
@@ -253,6 +253,43 @@ export default function CalendarView({ onOpenDay, onShowOnMap, onOpenExtra, isVi
           <span aria-hidden>☔</span> Plan B Lluvia / Descanso
         </button>
       </div>
+
+      {EXTRA_DAYS.map((ex) => {
+        const visitedCount = ex.schedule.filter((_, i) => isVisited(itemKey(ex.date, i))).length;
+        return (
+          <section key={ex.date} className="extra-day-banner" data-testid="extra-day-card" aria-label={`Plan extra: ${ex.title}`}>
+            <div className="edb-head">
+              <span className="edb-emoji" aria-hidden>
+                {ex.emoji}
+              </span>
+              <div className="edb-text">
+                <p className="edb-kicker">
+                  <span className="extra-chip">⚡ Plan Extra</span> {ex.badge ?? 'Combo opcional'}
+                  {visitedCount > 0 && (
+                    <span className="visited-chip">
+                      ✓ {visitedCount}/{ex.schedule.length}
+                    </span>
+                  )}
+                </p>
+                <h3>
+                  {ex.label} — {ex.title}
+                </h3>
+                <p className="edb-sub">
+                  150 Van Ness → City Hall → Ferry Building → Pier 39 → Ghirardelli → Golden Gate (Sunset ~4:58pm) · Con guía de taxis 🚕 para caminar poco
+                </p>
+              </div>
+            </div>
+            <div className="edb-actions">
+              <button type="button" className="btn btn-green btn-sm" onClick={() => onShowOnMap(ex.date)}>
+                Ver en el mapa 🗺️
+              </button>
+              <button type="button" className="btn btn-gold btn-sm" onClick={() => onOpenDay(ex.date)}>
+                Ver ruta y taxis 📋
+              </button>
+            </div>
+          </section>
+        );
+      })}
 
       <div className="cal-grid-wrap">
         <h2 className="section-title">16 días juntos · 26 Dic → 10 Ene</h2>

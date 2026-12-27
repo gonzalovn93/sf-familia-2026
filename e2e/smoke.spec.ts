@@ -368,3 +368,47 @@ test('historia SF: daily 💡 notification popover and per-stop "¿Sabías que�
   expect(overflowX).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
 });
+
+test('domingo power: extra combo day renders full map UX, taxi cues, and SF history without shifting the 16 days', async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto('/?hoy=2026-12-27&intro=0');
+
+  // Extra pill sits right next to Dom 27 Dic in the map day strip.
+  const powerPill = page.locator('.day-pill[data-date="2026-12-27-power"]');
+  await expect(powerPill).toBeVisible();
+  await powerPill.click();
+
+  await expect(page.locator('.route-layer')).toHaveCount(1);
+  await expect(page.locator('.pin-stop')).toHaveCount(5);
+  await expect(page.locator('.vehicle-car')).toHaveCount(1);
+  await expect(page.getByTestId('map-card')).toContainText('Domingo Power: Bahía + Golden Gate');
+  await expect(page.getByTestId('map-card')).toContainText('Plan Extra');
+  await page.waitForTimeout(1600);
+  await shot(page, '16-mapa-domingo-power');
+
+  // Header 💡 Historia switches to Domingo Power landmarks (leads with Golden Gate Bridge).
+  await page.getByTestId('daily-fact-btn').click();
+  await expect(page.getByTestId('daily-fact-pop')).toContainText('International Orange');
+  await page.keyboard.press('Escape');
+
+  // Open detail drawer and verify taxi cues + "¿Sabías que…?" disclosures.
+  await page.getByTestId('map-card').getByRole('button', { name: 'Ver día 📋' }).click();
+  const drawer = page.getByTestId('day-drawer');
+  await expect(drawer.locator('#day-title')).toHaveText('Dom 27 Dic · Power — Domingo Power: Bahía + Golden Gate');
+  await expect(drawer.getByTestId('transport-2026-12-27-power#2')).toContainText('TOMAR TAXI / UBER');
+  await expect(drawer.getByTestId('transport-2026-12-27-power#5')).toContainText('TOMAR TAXI / UBER');
+  await drawer.getByTestId('stop-fact-2026-12-27-power#4').locator('summary').click();
+  await expect(drawer.getByTestId('stop-fact-2026-12-27-power#4')).toContainText('Lima');
+  await page.waitForTimeout(300);
+  await shot(page, '17-drawer-domingo-power');
+  await page.keyboard.press('Escape');
+
+  // Calendar view shows the Extra banner while preserving all 16 day cards intact.
+  await page.getByRole('tab', { name: /Calendario/ }).click();
+  await expect(page.getByTestId('extra-day-card')).toContainText('Domingo Power: Bahía + Golden Gate');
+  await expect(page.getByTestId('day-card')).toHaveCount(16);
+
+  const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflowX).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+});

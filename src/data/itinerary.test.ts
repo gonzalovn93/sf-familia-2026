@@ -2,10 +2,13 @@ import { describe, expect, it } from 'vitest';
 import {
   CHECKLIST,
   DAYS,
+  DAY_BY_DATE,
+  EXTRA_DAYS,
   FINAL_MESSAGE,
   GOLDEN_RULE,
   LANDMARKS,
   LANDMARK_BY_ID,
+  MAP_DAYS,
   PLAN_B,
   STAMPS,
   SURPRISE_TEXT,
@@ -94,6 +97,26 @@ describe('itinerary data', () => {
   it('checklist and plan B have content', () => {
     expect(CHECKLIST.flatMap((g) => g.items).length).toBeGreaterThan(10);
     expect(PLAN_B.length).toBeGreaterThan(5);
+  });
+
+  it('includes Domingo Power bonus combo day without altering the 16 calendar days', () => {
+    expect(EXTRA_DAYS).toHaveLength(1);
+    const power = DAY_BY_DATE['2026-12-27-power'];
+    expect(power).toBeDefined();
+    expect(power.isExtra).toBe(true);
+    expect(power.route).toEqual(['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'ggbridge', 'home']);
+    for (const id of power.route) expect(pointOf(id)).toBeDefined();
+    for (const s of power.schedule) {
+      for (const p of s.places ?? []) expect(LANDMARK_BY_ID[p]).toBeDefined();
+      expect(s.transport?.label).toBeTruthy();
+    }
+    const taxiLegs = power.schedule.filter((s) => s.transport?.mode === 'taxi' || s.transport?.mode === 'flex');
+    expect(taxiLegs.length).toBeGreaterThanOrEqual(4);
+    // Placed right after Dom 27 Dic in MAP_DAYS without moving any of the 16 days.
+    expect(MAP_DAYS).toHaveLength(17);
+    expect(MAP_DAYS[1].date).toBe('2026-12-27');
+    expect(MAP_DAYS[2].date).toBe('2026-12-27-power');
+    expect(MAP_DAYS[3].date).toBe('2026-12-28');
   });
 });
 

@@ -41,8 +41,9 @@ export function familyGuideWhatsAppText(target: CoupleId | 'general' = 'general'
 export function dayPlanWhatsAppText(day: TripDay): string {
   const lines = day.schedule.map((s) => {
     if (s.surprise) return `• *${s.time}:* Sorpresa 🎁 (${SURPRISE_TEXT})`;
+    const transport = s.transport ? ` — ${s.transport.label}` : '';
     const note = s.note ? ` _(${s.note})_` : '';
-    return `• *${s.time}:* ${s.text}${note}`;
+    return `• *${s.time}:* ${s.text}${transport}${note}`;
   });
 
   const parts = [

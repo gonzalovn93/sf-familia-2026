@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { CATEGORY_INFO, DAYS } from '../../data/itinerary';
+import { CATEGORY_INFO, MAP_DAYS } from '../../data/itinerary';
 
 interface Props {
   selected: string | null;
@@ -9,7 +9,7 @@ interface Props {
   onToggleTour: () => void;
 }
 
-/** Scrollable bottom strip: ▶ Recorrer el viaje · Todos · 26 Dic … 10 Ene. */
+/** Scrollable bottom strip: ▶ Recorrer el viaje · Todos · 26 Dic … 10 Ene (+ bonus combos). */
 export default function DayStrip({ selected, today, touring, onSelect, onToggleTour }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
 
@@ -41,7 +41,7 @@ export default function DayStrip({ selected, today, touring, onSelect, onToggleT
           <span className="dp-top">✨</span>
           <span className="dp-main">Todos</span>
         </button>
-        {DAYS.map((d) => (
+        {MAP_DAYS.map((d) => (
           <button
             key={d.date}
             type="button"
@@ -49,11 +49,11 @@ export default function DayStrip({ selected, today, touring, onSelect, onToggleT
             aria-selected={selected === d.date}
             data-date={d.date}
             aria-label={`${d.label}: ${d.title}`}
-            className={`day-pill cat-${d.category} ${selected === d.date ? 'active' : ''} ${today === d.date ? 'is-today' : ''}`}
+            className={`day-pill cat-${d.category} ${d.isExtra ? 'is-extra' : ''} ${selected === d.date ? 'active' : ''} ${today === d.date ? 'is-today' : ''}`}
             onClick={() => onSelect(d.date)}
           >
             <span className="dp-top">
-              <i className="dot" style={{ background: CATEGORY_INFO[d.category].color }} /> {d.weekday}
+              {d.isExtra ? <span aria-hidden>⚡</span> : <i className="dot" style={{ background: CATEGORY_INFO[d.category].color }} />} {d.weekday}
             </span>
             <span className="dp-main">{d.short}</span>
             <span className="dp-emoji" aria-hidden>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHECKLIST, DAYS, DAY_BY_DATE, itemKey } from '../data/itinerary';
+import { ALL_DAYS, CHECKLIST, DAY_BY_DATE, itemKey } from '../data/itinerary';
 import { applyPendingMutations, buildDeleteMarkUrl } from './familySync';
 import { encodeQrMatrix } from './qr';
 import { dayPlanWhatsAppText, familyGuideWhatsAppText, passportWhatsAppUrl, shareGuideUrl } from './share';
@@ -19,7 +19,7 @@ describe('Supabase PostgREST sync helpers', () => {
   });
 
   it('all schedule & checklist keys satisfy the Postgres CHECK length constraint (2..32)', () => {
-    for (const day of DAYS) {
+    for (const day of ALL_DAYS) {
       day.schedule.forEach((_, idx) => {
         const k = itemKey(day.date, idx);
         expect(k.length).toBeGreaterThanOrEqual(2);
@@ -73,6 +73,14 @@ describe('WhatsApp sharing helpers', () => {
     expect(text).toContain('#mapa/2027-01-08');
     expect(text.toLowerCase()).not.toContain('mozart');
     expect(text.toLowerCase()).not.toContain('candlelight');
+  });
+
+  it('formats Domingo Power WhatsApp plan with taxi guidance and deep link', () => {
+    const power = DAY_BY_DATE['2026-12-27-power'];
+    const text = dayPlanWhatsAppText(power);
+    expect(text).toContain('Domingo Power');
+    expect(text).toContain('TAXI / UBER');
+    expect(text).toContain('#mapa/2026-12-27-power');
   });
 
   it('builds a WhatsApp link for Passport progress', () => {

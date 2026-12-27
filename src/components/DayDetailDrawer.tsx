@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORY_INFO, DAYS, LANDMARK_BY_ID, STAMPS, itemKey, type TripDay } from '../data/itinerary';
+import { CATEGORY_INFO, DAYS, LANDMARK_BY_ID, MAP_DAYS, STAMPS, itemKey, type TripDay } from '../data/itinerary';
 import { factsForPlaces } from '../data/sfFacts';
 import { landmarkMapsUrl } from '../lib/maps';
 import { dayPlanWhatsAppUrl } from '../lib/share';
@@ -62,9 +62,10 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
 
   if (!day) return <Sheet open={false} onClose={onClose} labelledBy="day-title" header={null}>{null}</Sheet>;
 
-  const idx = DAYS.findIndex((d) => d.date === day.date);
-  const prev = DAYS[idx - 1];
-  const next = DAYS[idx + 1];
+  const navList = day.isExtra ? MAP_DAYS : DAYS;
+  const idx = navList.findIndex((d) => d.date === day.date);
+  const prev = navList[idx - 1];
+  const next = navList[idx + 1];
   const cat = CATEGORY_INFO[day.category];
   const stampItemIdx = day.schedule.findIndex((s) => s.stamp);
   const stamp = stampItemIdx >= 0 ? STAMPS.find((s) => s.id === day.schedule[stampItemIdx].stamp)! : null;
@@ -91,7 +92,10 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
         <div className="sheet-head">
           <div>
             <p className="sheet-kicker">
-              Día {idx + 1} de 16 · <span className={`cat-chip cat-${day.category}`}>{cat.emoji} {cat.label}</span>
+              {day.isExtra ? '⚡ Plan Extra · Combo Sol' : `Día ${idx + 1} de ${DAYS.length}`} ·{' '}
+              <span className={`cat-chip cat-${day.category}`}>
+                {cat.emoji} {cat.label}
+              </span>
             </p>
             <h2 id="day-title">
               <span className="day-title-date">{day.label}</span> — {day.title}
@@ -155,6 +159,11 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
               <span className="stop-time">{s.time}</span>
               <div className="stop-body">
                 <p className="stop-text">{s.text}</p>
+                {s.transport && (
+                  <p className={`stop-transport is-${s.transport.mode}`} data-testid={`transport-${key}`}>
+                    {s.transport.label}
+                  </p>
+                )}
                 {s.note && <p className="stop-note">📝 {s.note}</p>}
                 {s.surprise && <SurpriseCard />}
                 <div className="stop-actions">

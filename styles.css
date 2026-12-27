@@ -2708,3 +2708,112 @@ details.stop-fact::details-content {
   gap: 6px;
   font-size: 0.86rem;
 }
+
+/* ---------- Bonus / Combo Extra Day ("Domingo Power") ------------------ */
+.day-pill.is-extra {
+  border-style: dashed;
+  border-color: rgba(242, 201, 76, 0.85);
+  background: rgba(217, 164, 65, 0.18);
+}
+.day-pill.is-extra.active {
+  border-style: solid;
+  background: var(--gold);
+  border-color: var(--gold-2);
+  color: var(--forest);
+}
+.extra-chip {
+  display: inline-block;
+  margin-left: 4px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f2c94c, #e5aa33);
+  color: var(--forest);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.stop-transport {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.32;
+  border: 1.5px solid transparent;
+}
+.stop-transport.is-taxi {
+  background: #fdeae1;
+  border-color: #df9c82;
+  color: #7c2b12;
+}
+.stop-transport.is-walk {
+  background: #e6f3ea;
+  border-color: #a6cfb3;
+  color: var(--forest);
+}
+.stop-transport.is-flex {
+  background: #fff5d9;
+  border-color: #e4c16f;
+  color: #6d4b0f;
+}
+
+.extra-day-banner {
+  margin: 0 0 14px;
+  padding: 13px 14px;
+  background: linear-gradient(160deg, #fffaf0 0%, #fdf1d5 100%);
+  border: 2px solid var(--gold);
+  border-left: 6px solid var(--terra);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.edb-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.edb-emoji {
+  font-size: 1.65rem;
+  line-height: 1;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.edb-text {
+  flex: 1;
+  min-width: 0;
+}
+.edb-kicker {
+  margin: 0 0 3px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.edb-kicker .extra-chip {
+  margin-left: 0;
+}
+.extra-day-banner h3 {
+  margin: 0;
+  font: 700 1.06rem var(--font-display);
+  color: var(--forest);
+  line-height: 1.2;
+}
+.edb-sub {
+  margin: 5px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: var(--ink);
+}
+.edb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.edb-actions .btn {
+  flex: 1 1 140px;
+}

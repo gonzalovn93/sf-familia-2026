@@ -196,6 +196,7 @@ export default function CartoonMapView({ selectedDate, onSelectDate, onOpenDay, 
                 <div>
                   <p className="map-card-date">
                     {day.label} · <span className={`cat-chip cat-${day.category}`}>{cat.short}</span>
+                    {day.isExtra && <span className="extra-chip">⚡ Plan Extra</span>}
                     {today === day.date && <span className="today-chip">Hoy</span>}
                   </p>
                   <h2 className="map-card-title">{day.title}</h2>

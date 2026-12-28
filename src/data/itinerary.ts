@@ -267,7 +267,7 @@ export const DAYS: TripDay[] = [
     date: '2026-12-28', label: 'Lun 28 Dic', short: '28 Dic', weekday: 'Lun', emoji: '🎉',
     title: 'City Hall y la bahía',
     category: 'ciudad', vehicle: 'cablecar',
-    quienes: 'Los papás y Gonza · Anita se suma en la noche',
+    quienes: 'Los papás de día · Gonza y Anita se suman en la noche para la cena 💛',
     schedule: [
       { time: 'Mañana', text: 'City Hall por dentro', places: ['cityhall'] },
       { time: 'Luego', text: 'Market St hasta Ferry Building', places: ['ferry'] },
@@ -277,7 +277,7 @@ export const DAYS: TripDay[] = [
         stamp: 'aniversario',
       },
     ],
-    ojo: 'Zapatos cómodos, caminamos bastante y corre viento junto a la bahía.',
+    ojo: 'Zapatos cómodos, paraguas/abrigo por si llueve (vamos ajustando según el clima) y taxi en los tramos largos.',
     route: ['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'johns', 'home'],
   },
   {

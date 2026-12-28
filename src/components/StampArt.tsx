@@ -21,6 +21,27 @@ function Art({ id, c }: { id: StampId; c: string }): ReactNode {
           <rect x="52" y="71" width="6" height="12" fill="#2B211C" />
         </g>
       );
+    case 'embarcadero':
+      return (
+        <g>
+          {/* Ferry Building clock tower + arcade */}
+          <path d="M32 14 L35 22 L29 22 Z" fill="#D9A441" />
+          <rect x="27" y="22" width="10" height="30" rx="1" fill={ink} />
+          <circle cx="32" cy="31" r="4.2" fill="#FDF8EF" stroke="#D9A441" strokeWidth="1.2" />
+          <path d="M32 31 v-2.4 M32 31 l2 1.2" stroke="#2B211C" strokeWidth="1.1" strokeLinecap="round" />
+          <rect x="16" y="48" width="32" height="18" rx="1.5" fill={ink} />
+          {[20, 26, 32, 38].map((x) => (
+            <path key={x} d={`M${x} 66 v-8 a2.2 2.2 0 0 1 4.4 0 v8 z`} fill="#FDF8EF" />
+          ))}
+          {/* Fisherman's Wharf sailboat & bay */}
+          <path d="M68 24 L68 54 M68 26 L82 48 L68 48 Z" fill="#F2C94C" stroke={ink} strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M68 30 L56 48 L68 48 Z" fill="#FDF8EF" stroke={ink} strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M54 54 h28 l-4 8 h-20 z" fill="#B85332" stroke="#2B211C" strokeWidth="1.2" />
+          {/* Bay waves */}
+          <path d="M12 70 Q24 65 36 70 T60 70 T88 70" stroke="#3A7FB0" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+          <path d="M16 77 Q28 73 40 77 T64 77 T84 77" stroke="#6FAED4" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        </g>
+      );
     case 'aniversario':
       return (
         <g stroke={ink} strokeWidth="2.2" fill="none" strokeLinecap="round">

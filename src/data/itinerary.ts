@@ -12,6 +12,7 @@ export type Category = 'ciudad' | 'carro' | 'casa';
 export type Vehicle = 'cablecar' | 'car' | 'walk';
 export type StampId =
   | 'cascanueces'
+  | 'embarcadero'
   | 'aniversario'
   | 'galletas'
   | 'goldengate'
@@ -156,7 +157,7 @@ export const LANDMARKS: Landmark[] = [
   { id: 'bakerbeach', name: 'Baker Beach', emoji: '🏖️', address: 'Baker Beach, Presidio', lat: 37.7936, lng: -122.4836, x: 176, y: 588 },
 
   // --- Errands --------------------------------------------------------------
-  { id: 'traderjoes', name: "Trader Joe's (9th St)", emoji: '🛒', address: '555 9th St', lat: 37.7705, lng: -122.4073, x: 482, y: 742 },
+  { id: 'traderjoes', name: "Trader Joe's (Laguna St)", emoji: '🛒', address: '788 Laguna St', lat: 37.7796, lng: -122.4265, x: 356, y: 682 },
   { id: 'costco', name: 'Costco (10th St)', emoji: '📦', address: '450 10th St', lat: 37.77, lng: -122.4101, x: 450, y: 774 },
 
   // --- Soccer ---------------------------------------------------------------
@@ -245,40 +246,50 @@ export const DAYS: TripDay[] = [
         note: '100% plano, bajo techo, con bancas y vista al Bay Bridge.',
       },
       {
-        time: '2:30pm', text: 'Embarcadero y Pier 39: lobos marinos', places: ['pier39'],
+        time: '2:30pm', text: "Embarcadero, Pier 39 y Fisherman's Wharf: lobos marinos", places: ['pier39'],
         transport: { mode: 'taxi', label: '🚕 Taxi / Uber (8 min) o F-Market · ahorra 2.4 km por Embarcadero' },
         note: 'Lobos marinos en el muelle K a pocos pasos planos y algo rico al paso.',
+        stamp: 'embarcadero',
       },
       {
         time: '3:25pm', text: 'Ghirardelli Square (hasta las 4:30pm)', places: ['ghirardelli'],
         transport: { mode: 'flex', label: '🚕 Taxi / Uber (5 min) · chocolate caliente y descanso mirando la bahía' },
       },
       {
-        time: '4:30pm', text: "Waymo a Trader Joe's (9th St) y regreso al depa 🤖🚗", places: ['traderjoes', 'home'],
-        transport: { mode: 'taxi', label: "🤖 Waymo directo desde Ghirardelli → Trader Joe's → 150 Van Ness" },
+        time: '4:30pm', text: "Waymo a Trader Joe's (Laguna St) y regreso al depa 🤖🚗", places: ['traderjoes', 'home'],
+        transport: { mode: 'taxi', label: "🤖 Waymo directo desde Ghirardelli → Trader Joe's (788 Laguna St) → 150 Van Ness" },
         note: 'Compras rápidas en Trader Joe’s y de vuelta calientitos al depa.',
       },
       { time: 'Noche', text: 'Llegan Julio y Ana Maria ✈️ y pizza night en el depa (por fin los seis juntos) 🍕', places: ['home'] },
     ],
-    ojo: 'El Golden Gate Bridge lo dejamos para el Miércoles 30 Dic con los seis juntos 🌉.',
+    ojo: 'El Golden Gate Bridge (Palace, Crissy Field y miradores) queda para el 30 o 31 según el clima 🌉.',
     route: ['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'traderjoes', 'home'],
   },
   {
     date: '2026-12-28', label: 'Lun 28 Dic', short: '28 Dic', weekday: 'Lun', emoji: '🎉',
-    title: 'City Hall y la bahía',
-    category: 'ciudad', vehicle: 'cablecar',
+    title: 'Costco, Market St y aniversario',
+    category: 'ciudad', vehicle: 'car',
     quienes: 'Los papás de día · Gonza y Anita se suman en la noche para la cena 💛',
     schedule: [
-      { time: 'Mañana', text: 'City Hall por dentro', places: ['cityhall'] },
-      { time: 'Luego', text: 'Market St hasta Ferry Building', places: ['ferry'] },
-      { time: 'Tarde', text: 'Embarcadero hasta Pier 39 y Ghirardelli', places: ['pier39', 'ghirardelli'] },
+      {
+        time: 'Mañana', text: 'Compras en Costco (10th St)', places: ['costco'],
+        transport: { mode: 'taxi', label: '🚕 Taxi / Uber (7 min) · cómodo para volver con bolsas' },
+      },
+      {
+        time: 'Tarde', text: 'Caminata tranquila por Market St (tiendas y paseo)', places: ['ross', 'target'],
+        transport: { mode: 'walk', label: '🚶 Paseo plano por Market St · bajo techo si llovizna' },
+      },
+      {
+        time: 'Opcional', text: 'Pasada por Union Square (árbol y luces navideñas)', places: ['unionsq'],
+        note: 'A 2 cuadras planas desde Market St si el clima acompaña.',
+      },
       {
         time: '8:00pm', text: "Cena de aniversario de Julio y Ana Maria en John's Grill 🎉", places: ['johns'],
         stamp: 'aniversario',
       },
     ],
-    ojo: 'Zapatos cómodos, paraguas/abrigo por si llueve (vamos ajustando según el clima) y taxi en los tramos largos.',
-    route: ['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'johns', 'home'],
+    ojo: 'Zapatos cómodos y paraguas por si llovizna (vamos ajustando según el clima) · taxi desde/hacia Costco.',
+    route: ['home', 'costco', 'ross', 'target', 'unionsq', 'johns', 'home'],
   },
   {
     date: '2026-12-29', label: 'Mar 29 Dic', short: '29 Dic', weekday: 'Mar', emoji: '🥠',
@@ -484,7 +495,7 @@ export const ALL_DAYS: TripDay[] = [...DAYS, ...EXTRA_DAYS];
 export const DAY_BY_DATE: Record<string, TripDay> = Object.fromEntries(ALL_DAYS.map((d) => [d.date, d]));
 
 /* ----------------------------------------------------------------------------
- *  🛂 Pasaporte SF — 12 stamps, each linked to one schedule item.
+ *  🛂 Pasaporte SF — 13 stamps, each linked to one schedule item.
  * --------------------------------------------------------------------------*/
 export interface Stamp {
   id: StampId;
@@ -496,6 +507,7 @@ export interface Stamp {
 
 export const STAMPS: Stamp[] = [
   { id: 'cascanueces', name: 'Cascanueces', date: '2026-12-26', color: '#B85332', shape: 'scallop' },
+  { id: 'embarcadero', name: "Ferry & Fisherman's Wharf", date: '2026-12-27', color: '#1E6B7B', shape: 'rect' },
   { id: 'aniversario', name: "Aniversario John's Grill", date: '2026-12-28', color: '#8E3B5A', shape: 'round' },
   { id: 'galletas', name: 'Galletas de la Fortuna', date: '2026-12-29', color: '#C9862B', shape: 'hex' },
   { id: 'goldengate', name: 'Golden Gate', date: '2026-12-30', color: '#C2412D', shape: 'rect' },

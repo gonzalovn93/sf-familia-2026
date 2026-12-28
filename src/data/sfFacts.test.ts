@@ -35,12 +35,15 @@ describe('SF history & fun facts dataset', () => {
     }
     // Today Dec 26 leads with the 1944 Nutcracker / 1945 UN Charter at War Memorial Opera House.
     expect(factsForDay(DAY_BY_DATE['2026-12-26'])[0].landmarkId).toBe('opera');
-    // Dec 28 leads with Domingo Ghirardelli's Lima, Peru history.
-    expect(factsForDay(DAY_BY_DATE['2026-12-28'])[0].fact).toContain('Lima');
-    // Dec 27 consolidated day leads with Ferry Building and covers the real waterfront + Trader Joe's route.
-    const dec27Ids = factsForDay(DAY_BY_DATE['2026-12-27']).map((f) => f.landmarkId);
+    // Dec 28 leads with John's Grill (1908 / Maltese Falcon).
+    expect(factsForDay(DAY_BY_DATE['2026-12-28'])[0].landmarkId).toBe('johns');
+    expect(factsForDay(DAY_BY_DATE['2026-12-28'])[0].fact).toContain('Halcón Maltés');
+    // Dec 27 consolidated day leads with Ferry Building and includes Ghirardelli (Lima) + Trader Joe's.
+    const dec27Facts = factsForDay(DAY_BY_DATE['2026-12-27']);
+    const dec27Ids = dec27Facts.map((f) => f.landmarkId);
     expect(dec27Ids[0]).toBe('ferry');
     expect(dec27Ids).toEqual(expect.arrayContaining(['cityhall', 'ferry', 'pier39', 'ghirardelli', 'traderjoes', 'home']));
+    expect(dec27Facts.find((f) => f.landmarkId === 'ghirardelli')?.fact).toContain('Lima');
     expect(DAY_BY_DATE['2026-12-27-power']).toBeUndefined();
   });
 

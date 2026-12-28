@@ -92,7 +92,7 @@ test('mapa: selecting a day draws the route, pins and the travelling avatar', as
   await shot(page, '02-mapa-2ene');
 
   await page.locator('.day-pill[data-date="2026-12-28"]').click();
-  await expect(page.locator('.vehicle-cablecar')).toHaveCount(1);
+  await expect(page.locator('.vehicle-car')).toHaveCount(1);
   await page.waitForTimeout(2600);
   await shot(page, '03-mapa-28dic');
 
@@ -126,7 +126,7 @@ test('mapa: tapping landmarks opens the exact day', async ({ page }) => {
   await page.locator('.day-pill[data-date="2026-12-28"]').click();
   await page.waitForTimeout(1200);
   await page.locator('.pin-stop[data-landmark="johns"]').click({ force: true });
-  await expect(page.locator('#day-title')).toHaveText('Lun 28 Dic — City Hall y la bahía');
+  await expect(page.locator('#day-title')).toHaveText('Lun 28 Dic — Costco, Market St y aniversario');
   await expect(page.getByText("Cena de aniversario de Julio y Ana Maria en John's Grill 🎉").first()).toBeVisible();
 
   // Mark visited → stamp (aniversario) lands in the passport.
@@ -247,16 +247,16 @@ test('sorpresa 8 Ene: mystery card reveals the teaser only', async ({ page }) =>
 test('pasaporte: stamping persists after reload', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/?hoy=2026-12-22#pasaporte');
-  await expect(page.locator('.stamp-btn')).toHaveCount(12);
-  await page.getByTestId('stamp-goldengate').click();
+  await expect(page.locator('.stamp-btn')).toHaveCount(13);
+  await page.getByTestId('stamp-embarcadero').click();
   await page.getByTestId('stamp-cascanueces').click();
-  await expect(page.getByTestId('passport-count')).toContainText('2 de 12 sellos');
+  await expect(page.getByTestId('passport-count')).toContainText('2 de 13 sellos');
   await expect(page.getByTestId('share-passport-wa')).toHaveAttribute('href', /wa\.me/);
   await page.waitForTimeout(800);
   await shot(page, '11-pasaporte');
   await page.reload();
-  await expect(page.getByTestId('stamp-goldengate')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('passport-count')).toContainText('2 de 12 sellos');
+  await expect(page.getByTestId('stamp-embarcadero')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('passport-count')).toContainText('2 de 13 sellos');
   expect(errors).toEqual([]);
 });
 

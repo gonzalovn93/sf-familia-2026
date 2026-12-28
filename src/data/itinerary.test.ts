@@ -46,8 +46,8 @@ describe('itinerary data', () => {
     }
   });
 
-  it('has 12 stamps, each linked to exactly one item on its day', () => {
-    expect(STAMPS).toHaveLength(12);
+  it('has 13 stamps, each linked to exactly one item on its day', () => {
+    expect(STAMPS).toHaveLength(13);
     for (const s of STAMPS) {
       expect(stampItemKey(s.id).startsWith(s.date)).toBe(true);
       const count = DAYS.flatMap((d) => d.schedule).filter((i) => i.stamp === s.id).length;
@@ -109,6 +109,12 @@ describe('itinerary data', () => {
     expect(sun27.route).toEqual(['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'traderjoes', 'home']);
     expect(sun27.route).not.toContain('ggbridge');
     expect(sun27.schedule.some((s) => s.text.includes('Waymo') && s.places?.includes('traderjoes'))).toBe(true);
+    expect(LANDMARK_BY_ID.traderjoes.address).toBe('788 Laguna St');
+    expect(LANDMARK_BY_ID.traderjoes.lat).toBeCloseTo(37.7796, 3);
+    expect(LANDMARK_BY_ID.traderjoes.lng).toBeCloseTo(-122.4265, 3);
+
+    const mon28 = DAY_BY_DATE['2026-12-28'];
+    expect(mon28.route).toEqual(['home', 'costco', 'ross', 'target', 'unionsq', 'johns', 'home']);
 
     const wed30 = DAY_BY_DATE['2026-12-30'];
     expect(wed30.route).toContain('ggbridge');

@@ -453,10 +453,10 @@ function Downtown() {
         <ellipse className="sealion" cx="494" cy="499" rx="3.2" ry="1.8" fill="#7B5A3A" />
         <ellipse className="sealion" style={{ animationDelay: '.6s' }} cx="499" cy="498.5" rx="3" ry="1.7" fill="#6B4A2B" />
       </g>
-      {/* Trader Joe's & Costco */}
+      {/* Trader Joe's (788 Laguna St) & Costco (10th St) */}
       <g {...lm('traderjoes')}>
-        <rect x="474" y="738" width="16" height="9" fill="#C0392B" stroke={INK} strokeWidth=".6" />
-        <text x="482" y="745" fontSize="4.6" textAnchor="middle" fill="#fff" fontWeight="800">TJ's</text>
+        <rect x="348" y="678" width="16" height="9" fill="#C0392B" stroke={INK} strokeWidth=".6" />
+        <text x="356" y="685" fontSize="4.6" textAnchor="middle" fill="#fff" fontWeight="800">TJ's</text>
       </g>
       <g {...lm('costco')}>
         <rect x="440" y="770" width="20" height="9" fill="#2F5DA8" stroke={INK} strokeWidth=".6" />

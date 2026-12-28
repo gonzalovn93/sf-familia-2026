@@ -143,8 +143,7 @@ export const PLAN_B_FACTS: Record<string, string> = {
 /** Lead landmark shown first in the header's "💡 Dato del día" card for each trip date. */
 const DAY_FEATURED_LANDMARK: Record<string, string> = {
   '2026-12-26': 'opera',
-  '2026-12-27': 'stmary',
-  '2026-12-27-power': 'ggbridge',
+  '2026-12-27': 'ferry',
   '2026-12-28': 'ghirardelli',
   '2026-12-29': 'fortune',
   '2026-12-30': 'ggbridge',

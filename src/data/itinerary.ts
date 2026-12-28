@@ -225,20 +225,43 @@ export const DAYS: TripDay[] = [
     route: ['home', 'cityhall', 'hayes', 'opera', 'home'],
   },
   {
-    date: '2026-12-27', label: 'Dom 27 Dic', short: '27 Dic', weekday: 'Dom', emoji: '🍕',
-    title: 'Ya estamos los seis',
-    category: 'casa', vehicle: 'walk',
-    quienes: 'Los seis 💛 (Julio y Ana Maria llegan en la tarde)',
+    date: '2026-12-27', label: 'Dom 27 Dic', short: '27 Dic', weekday: 'Dom', emoji: '🦭',
+    title: 'Bahía, Ghirardelli, Waymo y los seis',
+    category: 'ciudad', vehicle: 'car',
+    quienes: 'Gonza, Anita, Pilar y Rolando de día · en la noche llegan Julio y Ana Maria 💛',
     schedule: [
-      { time: 'Mañana', text: 'Brunch en casa', places: ['home'] },
-      { time: 'Mañana', text: 'Misa', places: ['stmary'] },
-      { time: 'Mediodía', text: 'Paseo por el Panhandle', places: ['panhandle'] },
-      { time: 'Mediodía', text: 'Almuerzo fuera' },
-      { time: 'Tarde', text: 'Juegos de mesa', places: ['home'] },
-      { time: 'Tarde', text: 'Llegan Julio y Ana Maria ✈️' },
-      { time: 'Noche', text: 'Pizza night en el depa (por fin los seis juntos) 🍕', places: ['home'] },
+      {
+        time: 'Mañana', text: 'Brunch en casa', places: ['home'],
+        note: 'Aprovechamos el domingo soleado antes de la lluvia para recorrer la bahía con caminatas cortas.',
+      },
+      {
+        time: '1:10pm', text: 'Pasada rápida por City Hall y Civic Center Plaza (por fuera)', places: ['cityhall'],
+        transport: { mode: 'walk', label: '🚶 Caminata corta · 4 min planos (~320 m desde el depa)' },
+        note: 'Los domingos está cerrado por dentro: foto rápida a la cúpula dorada.',
+      },
+      {
+        time: '1:35pm', text: 'Ferry Building: paseo frente a la bahía y algo rico al paso', places: ['ferry'],
+        transport: { mode: 'taxi', label: '🚕 Taxi / Uber · 10–12 min (ahorra 3.1 km por Market St)' },
+        note: '100% plano, bajo techo, con bancas y vista al Bay Bridge.',
+      },
+      {
+        time: '2:30pm', text: 'Embarcadero y Pier 39: lobos marinos', places: ['pier39'],
+        transport: { mode: 'taxi', label: '🚕 Taxi / Uber (8 min) o F-Market · ahorra 2.4 km por Embarcadero' },
+        note: 'Lobos marinos en el muelle K a pocos pasos planos y algo rico al paso.',
+      },
+      {
+        time: '3:25pm', text: 'Ghirardelli Square (hasta las 4:30pm)', places: ['ghirardelli'],
+        transport: { mode: 'flex', label: '🚕 Taxi / Uber (5 min) · chocolate caliente y descanso mirando la bahía' },
+      },
+      {
+        time: '4:30pm', text: "Waymo a Trader Joe's (9th St) y regreso al depa 🤖🚗", places: ['traderjoes', 'home'],
+        transport: { mode: 'taxi', label: "🤖 Waymo directo desde Ghirardelli → Trader Joe's → 150 Van Ness" },
+        note: 'Compras rápidas en Trader Joe’s y de vuelta calientitos al depa.',
+      },
+      { time: 'Noche', text: 'Llegan Julio y Ana Maria ✈️ y pizza night en el depa (por fin los seis juntos) 🍕', places: ['home'] },
     ],
-    route: ['home', 'stmary', 'panhandle', 'home'],
+    ojo: 'El Golden Gate Bridge lo dejamos para el Miércoles 30 Dic con los seis juntos 🌉.',
+    route: ['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'traderjoes', 'home'],
   },
   {
     date: '2026-12-28', label: 'Lun 28 Dic', short: '28 Dic', weekday: 'Lun', emoji: '🎉',
@@ -281,6 +304,8 @@ export const DAYS: TripDay[] = [
       {
         time: 'Tarde', text: 'Palace of Fine Arts, Golden Gate Bridge y Presidio',
         places: ['palace', 'ggbridge', 'presidio'], stamp: 'goldengate',
+        transport: { mode: 'taxi', label: '🚗 En carro / taxi hasta el Golden Gate Welcome Center (solo 100 m planos al mirador)' },
+        note: 'Bajada directa en el Welcome Center para evitar cuestas y ver el atardecer en el puente (~4:59pm).',
       },
       { time: 'Luego', text: "Trader Joe's y Costco para compras de cena de fin de año", places: ['traderjoes', 'costco'] },
       { time: 'Noche', text: 'Piqueos en zonas comunes del edificio', places: ['home'] },
@@ -447,98 +472,9 @@ export const DAYS: TripDay[] = [
 ];
 
 /* ----------------------------------------------------------------------------
- *  ⚡ Planes Extra / Combos — bonus routes that never move the 16 calendar days.
+ *  ⚡ Planes Extra / Combos — optional bonus routes (currently empty).
  * --------------------------------------------------------------------------*/
-export const EXTRA_DAYS: TripDay[] = [
-  {
-    date: '2026-12-27-power',
-    label: 'Dom 27 Dic · Power',
-    short: '27 Power',
-    weekday: 'Extra',
-    emoji: '☀️',
-    title: 'Domingo Power: Bahía + Golden Gate',
-    category: 'ciudad',
-    badge: 'Combo Sol (Lun + Mié) · Cuidando caminatas',
-    vehicle: 'car',
-    isExtra: true,
-    afterDate: '2026-12-27',
-    quienes: 'Gonza, Anita, Pilar y Rolando (aprovechando el sol antes de la lluvia ☀️ · en la noche llegan Julio y Ana Maria)',
-    schedule: [
-      {
-        time: '1:00pm',
-        text: 'Salida desde el depa (150 Van Ness) aprovechando la tarde soleada',
-        places: ['home'],
-        transport: {
-          mode: 'walk',
-          label: '🚶 Plan cómodo para papá: ~1.2 km a pie en toda la tarde (tramos cortos y planos)',
-        },
-        note: 'Como viene lluvia los próximos días, juntamos lo mejor del lunes y miércoles hoy. El Panhandle lo dejamos para cualquier otro día.',
-      },
-      {
-        time: '1:10pm',
-        text: 'Pasada rápida por City Hall y Civic Center Plaza (por fuera)',
-        places: ['cityhall'],
-        transport: {
-          mode: 'walk',
-          label: '🚶 Caminar 4 min planos (~320 m desde el depa)',
-        },
-        note: 'Los domingos está cerrado por dentro: foto rápida a la cúpula dorada y seguimos frescos.',
-      },
-      {
-        time: '1:35pm',
-        text: 'Ferry Building: paseo bajo techo y algo rico al paso frente a la bahía',
-        places: ['ferry'],
-        transport: {
-          mode: 'taxi',
-          label: '🚕 TOMAR TAXI / UBER · 10–12 min (ahorra 3.1 km a pie por Market St)',
-        },
-        note: '100% plano, con bancas y baños. Ideal para comer algo al paso (empanadas, café o sándwich) mirando el Bay Bridge.',
-      },
-      {
-        time: '2:30pm',
-        text: 'Embarcadero hasta Pier 39: lobos marinos y bocado al paso',
-        places: ['pier39'],
-        transport: {
-          mode: 'taxi',
-          label: '🚕 TOMAR TAXI / UBER (8 min) o tranvía F-Market · ahorra 2.4 km por Embarcadero',
-        },
-        note: 'Si quieren caminar un tramito lindo por el Embarcadero, hagan solo 5 min hasta Pier 7 y tomen el taxi ahí. En Pier 39 los lobos marinos están a 250 m planos en el muelle K (y hay clam chowder al paso).',
-      },
-      {
-        time: '3:25pm',
-        text: 'Pasada opcional a Ghirardelli Square (chocolate caliente y descanso)',
-        places: ['ghirardelli'],
-        transport: {
-          mode: 'flex',
-          label: '🚕 TAXI / UBER recomendado (5 min) · a pie son 18 min (1.3 km) con subidita al final',
-        },
-        note: 'De repente si venimos con tiempo y ganas: sentarse 25 min con un chocolate caliente mirando la bahía antes de ir al puente.',
-      },
-      {
-        time: '4:15pm',
-        text: 'Sunset (~4:58pm) en el Golden Gate Bridge 🌅',
-        places: ['ggbridge'],
-        transport: {
-          mode: 'taxi',
-          label: '🚕 TOMAR TAXI / UBER obligatorio · 12–15 min (son 5.5 km + cuestas)',
-        },
-        note: 'Salir de Pier 39 / Ghirardelli a más tardar 4:05pm. Pedir bajada en el Golden Gate Bridge Welcome Center: el mirador está a solo 100 m planos (cero cuestas, baños y vista de postal). De camino por Marina Blvd pasan junto al Palace of Fine Arts.',
-      },
-      {
-        time: '5:30pm',
-        text: 'Cierre del día en San Francisco y regreso al depa',
-        places: ['home'],
-        transport: {
-          mode: 'taxi',
-          label: '🚕 TOMAR TAXI / UBER de vuelta · 15–18 min directo a 150 Van Ness',
-        },
-        note: 'Regreso calientitos al depa para recibir a Julio y Ana Maria y cerrar el domingo con pizza night 🍕💛',
-      },
-    ],
-    ojo: 'Ruta diseñada para que papá camine poco (~1–1.5 km total en tramos planos cortos): usar taxi/Uber en los 3–4 tramos largos (City Hall → Ferry, Embarcadero → Pier 39, Pier 39 → Ghirardelli si hay cansancio, y ida/vuelta al Golden Gate). Llevar casaca y chalina: al atardecer en el puente (4:58pm) baja fuerte el frío.',
-    route: ['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'ggbridge', 'home'],
-  },
-];
+export const EXTRA_DAYS: TripDay[] = [];
 
 /** Ordered list shown in the Map day strip (inserts each bonus combo right after its anchor date). */
 export const MAP_DAYS: TripDay[] = DAYS.flatMap((d) => [d, ...EXTRA_DAYS.filter((e) => e.afterDate === d.date)]);

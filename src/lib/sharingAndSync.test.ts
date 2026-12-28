@@ -75,12 +75,12 @@ describe('WhatsApp sharing helpers', () => {
     expect(text.toLowerCase()).not.toContain('candlelight');
   });
 
-  it('formats Domingo Power WhatsApp plan with taxi guidance and deep link', () => {
-    const power = DAY_BY_DATE['2026-12-27-power'];
-    const text = dayPlanWhatsAppText(power);
-    expect(text).toContain('Domingo Power');
-    expect(text).toContain('TAXI / UBER');
-    expect(text).toContain('#mapa/2026-12-27-power');
+  it('formats Dom 27 WhatsApp plan with Waymo/taxi guidance and deep link', () => {
+    const sun27 = DAY_BY_DATE['2026-12-27'];
+    const text = dayPlanWhatsAppText(sun27);
+    expect(text).toContain('Dom 27 Dic');
+    expect(text).toContain('Waymo');
+    expect(text).toContain('#mapa/2026-12-27');
   });
 
   it('builds a WhatsApp link for Passport progress', () => {

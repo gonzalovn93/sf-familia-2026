@@ -70,11 +70,11 @@ describe('itinerary data', () => {
     expect(mapsUrl(37.7766, -122.4195)).toBe('https://www.google.com/maps/search/?api=1&query=37.7766,-122.4195');
   });
 
-  it('category counts match the printed itinerary', () => {
+  it('category counts match the updated itinerary', () => {
     const count = (c: string) => DAYS.filter((d) => d.category === c).length;
-    expect(count('ciudad')).toBe(8);
+    expect(count('ciudad')).toBe(9);
     expect(count('carro')).toBe(5);
-    expect(count('casa')).toBe(3);
+    expect(count('casa')).toBe(2);
   });
 
   it('keeps the key family texts word for word', () => {
@@ -82,7 +82,7 @@ describe('itinerary data', () => {
     expect(FINAL_MESSAGE).toBe('Gracias por venir, papás. Esta casa siempre es su casa. Los queremos mucho, Gonza y Anita.');
     expect(SURPRISE_TEXT).toBe('🤫 No les contamos más — ¡se revela el 8 de enero!');
     const ojos = DAYS.filter((d) => d.ojo).length;
-    expect(ojos).toBe(13);
+    expect(ojos).toBe(14);
     expect(DAYS.find((d) => d.date === '2026-12-28')!.schedule.at(-1)!.text).toContain("John's Grill");
     expect(DAYS.find((d) => d.date === '2027-01-08')!.schedule.some((s) => s.surprise)).toBe(true);
   });
@@ -99,24 +99,20 @@ describe('itinerary data', () => {
     expect(PLAN_B.length).toBeGreaterThan(5);
   });
 
-  it('includes Domingo Power bonus combo day without altering the 16 calendar days', () => {
-    expect(EXTRA_DAYS).toHaveLength(1);
-    const power = DAY_BY_DATE['2026-12-27-power'];
-    expect(power).toBeDefined();
-    expect(power.isExtra).toBe(true);
-    expect(power.route).toEqual(['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'ggbridge', 'home']);
-    for (const id of power.route) expect(pointOf(id)).toBeDefined();
-    for (const s of power.schedule) {
-      for (const p of s.places ?? []) expect(LANDMARK_BY_ID[p]).toBeDefined();
-      expect(s.transport?.label).toBeTruthy();
-    }
-    const taxiLegs = power.schedule.filter((s) => s.transport?.mode === 'taxi' || s.transport?.mode === 'flex');
-    expect(taxiLegs.length).toBeGreaterThanOrEqual(4);
-    // Placed right after Dom 27 Dic in MAP_DAYS without moving any of the 16 days.
-    expect(MAP_DAYS).toHaveLength(17);
-    expect(MAP_DAYS[1].date).toBe('2026-12-27');
-    expect(MAP_DAYS[2].date).toBe('2026-12-27-power');
-    expect(MAP_DAYS[3].date).toBe('2026-12-28');
+  it('consolidates Sunday Dec 27 into a single day and keeps Golden Gate Bridge on Wed Dec 30', () => {
+    expect(EXTRA_DAYS).toHaveLength(0);
+    expect(MAP_DAYS).toHaveLength(16);
+    expect(DAY_BY_DATE['2026-12-27-power']).toBeUndefined();
+
+    const sun27 = DAY_BY_DATE['2026-12-27'];
+    expect(sun27.category).toBe('ciudad');
+    expect(sun27.route).toEqual(['home', 'cityhall', 'ferry', 'pier39', 'ghirardelli', 'traderjoes', 'home']);
+    expect(sun27.route).not.toContain('ggbridge');
+    expect(sun27.schedule.some((s) => s.text.includes('Waymo') && s.places?.includes('traderjoes'))).toBe(true);
+
+    const wed30 = DAY_BY_DATE['2026-12-30'];
+    expect(wed30.route).toContain('ggbridge');
+    expect(wed30.schedule.some((s) => s.places?.includes('ggbridge') && s.stamp === 'goldengate')).toBe(true);
   });
 });
 

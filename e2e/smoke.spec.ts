@@ -197,9 +197,9 @@ test('calendario: countdown, filters and "Ver en el mapa"', async ({ page }) => 
   await page.locator('.filter-chip[data-filter="carro"]').click();
   await expect(page.getByTestId('day-card')).toHaveCount(5);
   await page.locator('.filter-chip[data-filter="casa"]').click();
-  await expect(page.getByTestId('day-card')).toHaveCount(3);
+  await expect(page.getByTestId('day-card')).toHaveCount(2);
   await page.locator('.filter-chip[data-filter="ciudad"]').click();
-  await expect(page.getByTestId('day-card')).toHaveCount(8);
+  await expect(page.getByTestId('day-card')).toHaveCount(9);
   await page.locator('.filter-chip[data-filter="todos"]').click();
 
   await page.getByRole('button', { name: /Antes de Viajar/ }).click();
@@ -369,44 +369,42 @@ test('historia SF: daily 💡 notification popover and per-stop "¿Sabías que�
   expect(errors).toEqual([]);
 });
 
-test('domingo power: extra combo day renders full map UX, taxi cues, and SF history without shifting the 16 days', async ({ page }) => {
+test('domingo 27 consolidado: single Sunday day shows waterfront + Ghirardelli + Waymo to Trader Joes and keeps Golden Gate on Wed 30', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/?hoy=2026-12-27&intro=0');
 
-  // Extra pill sits right next to Dom 27 Dic in the map day strip.
-  const powerPill = page.locator('.day-pill[data-date="2026-12-27-power"]');
-  await expect(powerPill).toBeVisible();
-  await powerPill.click();
+  // Only one Sunday Dec 27 pill (no duplicate Domingo Power pill).
+  await expect(page.locator('.day-pill[data-date="2026-12-27-power"]')).toHaveCount(0);
+  await expect(page.locator('.day-pill[data-date="2026-12-27"]')).toHaveClass(/active/);
 
   await expect(page.locator('.route-layer')).toHaveCount(1);
   await expect(page.locator('.pin-stop')).toHaveCount(5);
   await expect(page.locator('.vehicle-car')).toHaveCount(1);
-  await expect(page.getByTestId('map-card')).toContainText('Domingo Power: Bahía + Golden Gate');
-  await expect(page.getByTestId('map-card')).toContainText('Plan Extra');
+  await expect(page.getByTestId('map-card')).toContainText('Bahía, Ghirardelli, Waymo y los seis');
   await page.waitForTimeout(1600);
-  await shot(page, '16-mapa-domingo-power');
+  await shot(page, '16-mapa-27dic-actualizado');
 
-  // Header 💡 Historia switches to Domingo Power landmarks (leads with Golden Gate Bridge).
+  // Header 💡 Historia leads with Ferry Building for Dec 27.
   await page.getByTestId('daily-fact-btn').click();
-  await expect(page.getByTestId('daily-fact-pop')).toContainText('International Orange');
+  await expect(page.getByTestId('daily-fact-pop')).toContainText('Giralda');
   await page.keyboard.press('Escape');
 
-  // Open detail drawer and verify taxi cues + "¿Sabías que…?" disclosures.
+  // Open detail drawer and verify Waymo/taxi cues + "¿Sabías que…?" disclosures.
   await page.getByTestId('map-card').getByRole('button', { name: 'Ver día 📋' }).click();
   const drawer = page.getByTestId('day-drawer');
-  await expect(drawer.locator('#day-title')).toHaveText('Dom 27 Dic · Power — Domingo Power: Bahía + Golden Gate');
-  await expect(drawer.getByTestId('transport-2026-12-27-power#2')).toContainText('TOMAR TAXI / UBER');
-  await expect(drawer.getByTestId('transport-2026-12-27-power#5')).toContainText('TOMAR TAXI / UBER');
-  await drawer.getByTestId('stop-fact-2026-12-27-power#4').locator('summary').click();
-  await expect(drawer.getByTestId('stop-fact-2026-12-27-power#4')).toContainText('Lima');
+  await expect(drawer.locator('#day-title')).toHaveText('Dom 27 Dic — Bahía, Ghirardelli, Waymo y los seis');
+  await expect(drawer.getByTestId('transport-2026-12-27#5')).toContainText('Waymo');
+  await drawer.getByTestId('stop-fact-2026-12-27#4').locator('summary').click();
+  await expect(drawer.getByTestId('stop-fact-2026-12-27#4')).toContainText('Lima');
   await page.waitForTimeout(300);
-  await shot(page, '17-drawer-domingo-power');
+  await shot(page, '17-drawer-27dic-actualizado');
   await page.keyboard.press('Escape');
 
-  // Calendar view shows the Extra banner while preserving all 16 day cards intact.
+  // Calendar view has zero extra banners and keeps 16 clean day cards (with Golden Gate on Wed 30).
   await page.getByRole('tab', { name: /Calendario/ }).click();
-  await expect(page.getByTestId('extra-day-card')).toContainText('Domingo Power: Bahía + Golden Gate');
+  await expect(page.getByTestId('extra-day-card')).toHaveCount(0);
   await expect(page.getByTestId('day-card')).toHaveCount(16);
+  await expect(page.locator('#card-2026-12-30')).toContainText('Golden Gate Bridge');
 
   const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflowX).toBeLessThanOrEqual(0);

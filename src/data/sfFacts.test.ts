@@ -37,10 +37,11 @@ describe('SF history & fun facts dataset', () => {
     expect(factsForDay(DAY_BY_DATE['2026-12-26'])[0].landmarkId).toBe('opera');
     // Dec 28 leads with Domingo Ghirardelli's Lima, Peru history.
     expect(factsForDay(DAY_BY_DATE['2026-12-28'])[0].fact).toContain('Lima');
-    // Domingo Power leads with Golden Gate Bridge and includes Ferry Building, Pier 39 & Ghirardelli.
-    const powerIds = factsForDay(DAY_BY_DATE['2026-12-27-power']).map((f) => f.landmarkId);
-    expect(powerIds[0]).toBe('ggbridge');
-    expect(powerIds).toEqual(expect.arrayContaining(['cityhall', 'ferry', 'pier39', 'ghirardelli', 'ggbridge', 'home']));
+    // Dec 27 consolidated day leads with Ferry Building and covers the real waterfront + Trader Joe's route.
+    const dec27Ids = factsForDay(DAY_BY_DATE['2026-12-27']).map((f) => f.landmarkId);
+    expect(dec27Ids[0]).toBe('ferry');
+    expect(dec27Ids).toEqual(expect.arrayContaining(['cityhall', 'ferry', 'pier39', 'ghirardelli', 'traderjoes', 'home']));
+    expect(DAY_BY_DATE['2026-12-27-power']).toBeUndefined();
   });
 
   it('covers out-of-home Plan B spots', () => {

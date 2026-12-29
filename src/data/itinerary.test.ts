@@ -72,9 +72,9 @@ describe('itinerary data', () => {
 
   it('category counts match the updated itinerary', () => {
     const count = (c: string) => DAYS.filter((d) => d.category === c).length;
-    expect(count('ciudad')).toBe(9);
+    expect(count('ciudad')).toBe(8);
     expect(count('carro')).toBe(5);
-    expect(count('casa')).toBe(2);
+    expect(count('casa')).toBe(3);
   });
 
   it('keeps the key family texts word for word', () => {
@@ -114,11 +114,22 @@ describe('itinerary data', () => {
     expect(LANDMARK_BY_ID.traderjoes.lng).toBeCloseTo(-122.4265, 3);
 
     const mon28 = DAY_BY_DATE['2026-12-28'];
-    expect(mon28.route).toEqual(['home', 'costco', 'ross', 'target', 'unionsq', 'johns', 'home']);
+    expect(mon28.route).toEqual(['home', 'costco', 'target', 'unionsq', 'johns', 'home']);
+
+    const tue29 = DAY_BY_DATE['2026-12-29'];
+    expect(tue29.category).toBe('casa');
+    expect(tue29.route).toEqual(['home', 'hayes', 'home']);
 
     const wed30 = DAY_BY_DATE['2026-12-30'];
-    expect(wed30.route).toContain('ggbridge');
-    expect(wed30.schedule.some((s) => s.places?.includes('ggbridge') && s.stamp === 'goldengate')).toBe(true);
+    expect(wed30.route).toContain('fortune');
+    expect(wed30.schedule.some((s) => s.places?.includes('fortune') && s.stamp === 'galletas')).toBe(true);
+
+    const thu31 = DAY_BY_DATE['2026-12-31'];
+    expect(thu31.route).toContain('ggbridge');
+    expect(thu31.schedule.some((s) => s.places?.includes('ggbridge') && s.stamp === 'goldengate')).toBe(true);
+    expect(thu31.schedule.some((s) => s.stamp === 'anionuevo')).toBe(true);
+
+    expect(DAY_BY_DATE['2027-01-07'].route).toContain('painted');
   });
 });
 

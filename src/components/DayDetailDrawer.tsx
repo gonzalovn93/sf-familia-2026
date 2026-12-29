@@ -67,8 +67,9 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
   const prev = navList[idx - 1];
   const next = navList[idx + 1];
   const cat = CATEGORY_INFO[day.category];
-  const stampItemIdx = day.schedule.findIndex((s) => s.stamp);
-  const stamp = stampItemIdx >= 0 ? STAMPS.find((s) => s.id === day.schedule[stampItemIdx].stamp)! : null;
+  const dayStamps = day.schedule
+    .map((s, i) => (s.stamp ? { idx: i, stamp: STAMPS.find((st) => st.id === s.stamp)! } : null))
+    .filter((x): x is { idx: number; stamp: (typeof STAMPS)[number] } => x !== null);
 
   const allFactsOpen = factStopKeys.length > 0 && factStopKeys.every((k) => openFacts[k]);
   const toggleAllFacts = () => {
@@ -247,20 +248,21 @@ export default function DayDetailDrawer({ day, focusPlace, isVisited, onToggleVi
         </aside>
       )}
 
-      {stamp && (
+      {dayStamps.map(({ idx: sIdx, stamp }) => (
         <button
+          key={stamp.id}
           type="button"
           className="day-stamp"
-          onClick={(e) => onToggleVisited(itemKey(day.date, stampItemIdx), e.currentTarget)}
+          onClick={(e) => onToggleVisited(itemKey(day.date, sIdx), e.currentTarget)}
           aria-label={`Sello del pasaporte: ${stamp.name}`}
         >
-          <StampArt stamp={stamp} stamped={isVisited(itemKey(day.date, stampItemIdx))} />
+          <StampArt stamp={stamp} stamped={isVisited(itemKey(day.date, sIdx))} />
           <span>
             <strong>🛂 Sello del día: {stamp.name}</strong>
-            <small>{isVisited(itemKey(day.date, stampItemIdx)) ? '¡Ya está en su pasaporte! 🎉' : 'Tócalo cuando lo vivan'}</small>
+            <small>{isVisited(itemKey(day.date, sIdx)) ? '¡Ya está en su pasaporte! 🎉' : 'Tócalo cuando lo vivan'}</small>
           </span>
         </button>
-      )}
+      ))}
 
       {day.finalMessage && (
         <div className="farewell">

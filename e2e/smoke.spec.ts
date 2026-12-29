@@ -126,7 +126,7 @@ test('mapa: tapping landmarks opens the exact day', async ({ page }) => {
   await page.locator('.day-pill[data-date="2026-12-28"]').click();
   await page.waitForTimeout(1200);
   await page.locator('.pin-stop[data-landmark="johns"]').click({ force: true });
-  await expect(page.locator('#day-title')).toHaveText('Lun 28 Dic — Costco, Market St y aniversario');
+  await expect(page.locator('#day-title')).toHaveText('Lun 28 Dic — Costco, Market St, Union Square y aniversario');
   await expect(page.getByText("Cena de aniversario de Julio y Ana Maria en John's Grill 🎉").first()).toBeVisible();
 
   // Mark visited → stamp (aniversario) lands in the passport.
@@ -197,9 +197,9 @@ test('calendario: countdown, filters and "Ver en el mapa"', async ({ page }) => 
   await page.locator('.filter-chip[data-filter="carro"]').click();
   await expect(page.getByTestId('day-card')).toHaveCount(5);
   await page.locator('.filter-chip[data-filter="casa"]').click();
-  await expect(page.getByTestId('day-card')).toHaveCount(2);
+  await expect(page.getByTestId('day-card')).toHaveCount(3);
   await page.locator('.filter-chip[data-filter="ciudad"]').click();
-  await expect(page.getByTestId('day-card')).toHaveCount(9);
+  await expect(page.getByTestId('day-card')).toHaveCount(8);
   await page.locator('.filter-chip[data-filter="todos"]').click();
 
   await page.getByRole('button', { name: /Antes de Viajar/ }).click();
@@ -225,7 +225,7 @@ test('calendario: during the trip "Hoy" highlights the active day', async ({ pag
   await page.goto('/?hoy=2026-12-25&pareja=julio#calendario');
   await expect(page.getByTestId('today-banner')).toContainText('¡Los esperamos este domingo 27 en San Francisco!');
   await page.goto('/?hoy=2026-12-29#calendario');
-  await expect(page.getByTestId('today-banner')).toContainText('Mar 29 Dic: Chinatown y North Beach');
+  await expect(page.getByTestId('today-banner')).toContainText('Mar 29 Dic: Día tranquilo en casa (lluvia)');
   await expect(page.locator('.cal-cell.is-today')).toHaveCount(1);
   await expect(page.locator('#card-2026-12-29')).toHaveClass(/is-today/);
   expect(errors).toEqual([]);
@@ -400,11 +400,16 @@ test('domingo 27 consolidado: single Sunday day shows waterfront + Ghirardelli +
   await shot(page, '17-drawer-27dic-actualizado');
   await page.keyboard.press('Escape');
 
-  // Calendar view has zero extra banners and keeps 16 clean day cards (with Golden Gate on Wed 30).
+  // Calendar view has zero extra banners and keeps 16 clean day cards (with Golden Gate on Thu 31).
   await page.getByRole('tab', { name: /Calendario/ }).click();
   await expect(page.getByTestId('extra-day-card')).toHaveCount(0);
   await expect(page.getByTestId('day-card')).toHaveCount(16);
-  await expect(page.locator('#card-2026-12-30')).toContainText('Golden Gate Bridge');
+  await expect(page.locator('#card-2026-12-31')).toContainText('Golden Gate Bridge');
+  // Opening Thu 31 drawer shows both Golden Gate and Año Nuevo passport stamps.
+  await page.locator('#card-2026-12-31').getByRole('button', { name: 'Ver detalle 📋' }).click();
+  await expect(page.getByTestId('day-drawer').locator('.day-stamp')).toHaveCount(2);
+  await shot(page, '18-drawer-31dic-doble-sello');
+  await page.keyboard.press('Escape');
 
   const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflowX).toBeLessThanOrEqual(0);

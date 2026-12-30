@@ -197,9 +197,9 @@ test('calendario: countdown, filters and "Ver en el mapa"', async ({ page }) => 
   await page.locator('.filter-chip[data-filter="carro"]').click();
   await expect(page.getByTestId('day-card')).toHaveCount(5);
   await page.locator('.filter-chip[data-filter="casa"]').click();
-  await expect(page.getByTestId('day-card')).toHaveCount(3);
+  await expect(page.getByTestId('day-card')).toHaveCount(2);
   await page.locator('.filter-chip[data-filter="ciudad"]').click();
-  await expect(page.getByTestId('day-card')).toHaveCount(8);
+  await expect(page.getByTestId('day-card')).toHaveCount(9);
   await page.locator('.filter-chip[data-filter="todos"]').click();
 
   await page.getByRole('button', { name: /Antes de Viajar/ }).click();
@@ -409,6 +409,13 @@ test('domingo 27 consolidado: single Sunday day shows waterfront + Ghirardelli +
   await page.locator('#card-2026-12-31').getByRole('button', { name: 'Ver detalle 📋' }).click();
   await expect(page.getByTestId('day-drawer').locator('.day-stamp')).toHaveCount(2);
   await shot(page, '18-drawer-31dic-doble-sello');
+  await page.keyboard.press('Escape');
+
+  // Verify Wed 30 updated to Painted Ladies, Panhandle, Union Square and Thu 7 has dual stamps (galletas + matri).
+  await expect(page.locator('#card-2026-12-30')).toContainText('Painted Ladies');
+  await page.locator('#card-2027-01-07').getByRole('button', { name: 'Ver detalle 📋' }).click();
+  await expect(page.getByTestId('day-drawer').locator('.day-stamp')).toHaveCount(2);
+  await shot(page, '19-drawer-7ene-doble-sello');
   await page.keyboard.press('Escape');
 
   const overflowX = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);

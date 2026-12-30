@@ -72,9 +72,9 @@ describe('itinerary data', () => {
 
   it('category counts match the updated itinerary', () => {
     const count = (c: string) => DAYS.filter((d) => d.category === c).length;
-    expect(count('ciudad')).toBe(8);
+    expect(count('ciudad')).toBe(9);
     expect(count('carro')).toBe(5);
-    expect(count('casa')).toBe(3);
+    expect(count('casa')).toBe(2);
   });
 
   it('keeps the key family texts word for word', () => {
@@ -82,7 +82,7 @@ describe('itinerary data', () => {
     expect(FINAL_MESSAGE).toBe('Gracias por venir, papás. Esta casa siempre es su casa. Los queremos mucho, Gonza y Anita.');
     expect(SURPRISE_TEXT).toBe('🤫 No les contamos más — ¡se revela el 8 de enero!');
     const ojos = DAYS.filter((d) => d.ojo).length;
-    expect(ojos).toBe(14);
+    expect(ojos).toBe(15);
     expect(DAYS.find((d) => d.date === '2026-12-28')!.schedule.at(-1)!.text).toContain("John's Grill");
     expect(DAYS.find((d) => d.date === '2027-01-08')!.schedule.some((s) => s.surprise)).toBe(true);
   });
@@ -121,15 +121,19 @@ describe('itinerary data', () => {
     expect(tue29.route).toEqual(['home', 'hayes', 'home']);
 
     const wed30 = DAY_BY_DATE['2026-12-30'];
-    expect(wed30.route).toContain('fortune');
-    expect(wed30.schedule.some((s) => s.places?.includes('fortune') && s.stamp === 'galletas')).toBe(true);
+    expect(wed30.route).toEqual(['home', 'painted', 'panhandle', 'unionsq', 'home']);
+    expect(wed30.schedule.some((s) => s.stamp === 'galletas')).toBe(false);
 
     const thu31 = DAY_BY_DATE['2026-12-31'];
     expect(thu31.route).toContain('ggbridge');
     expect(thu31.schedule.some((s) => s.places?.includes('ggbridge') && s.stamp === 'goldengate')).toBe(true);
     expect(thu31.schedule.some((s) => s.stamp === 'anionuevo')).toBe(true);
 
-    expect(DAY_BY_DATE['2027-01-07'].route).toContain('painted');
+    const thu7 = DAY_BY_DATE['2027-01-07'];
+    expect(thu7.category).toBe('ciudad');
+    expect(thu7.route).toEqual(['home', 'dragongate', 'fortune', 'washsq', 'home']);
+    expect(thu7.schedule.some((s) => s.places?.includes('fortune') && s.stamp === 'galletas')).toBe(true);
+    expect(thu7.schedule.some((s) => s.stamp === 'matri')).toBe(true);
   });
 });
 

@@ -225,7 +225,7 @@ test('calendario: during the trip "Hoy" highlights the active day', async ({ pag
   await page.goto('/?hoy=2026-12-25&pareja=julio#calendario');
   await expect(page.getByTestId('today-banner')).toContainText('¡Los esperamos este domingo 27 en San Francisco!');
   await page.goto('/?hoy=2026-12-29#calendario');
-  await expect(page.getByTestId('today-banner')).toContainText('Mar 29 Dic: Día tranquilo en casa (lluvia)');
+  await expect(page.getByTestId('today-banner')).toContainText('Mar 29 Dic: Día de juegos en casa');
   await expect(page.locator('.cal-cell.is-today')).toHaveCount(1);
   await expect(page.locator('#card-2026-12-29')).toHaveClass(/is-today/);
   expect(errors).toEqual([]);
@@ -247,16 +247,16 @@ test('sorpresa 8 Ene: mystery card reveals the teaser only', async ({ page }) =>
 test('pasaporte: stamping persists after reload', async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto('/?hoy=2026-12-22#pasaporte');
-  await expect(page.locator('.stamp-btn')).toHaveCount(13);
+  await expect(page.locator('.stamp-btn')).toHaveCount(15);
   await page.getByTestId('stamp-embarcadero').click();
   await page.getByTestId('stamp-cascanueces').click();
-  await expect(page.getByTestId('passport-count')).toContainText('2 de 13 sellos');
+  await expect(page.getByTestId('passport-count')).toContainText('2 de 15 sellos');
   await expect(page.getByTestId('share-passport-wa')).toHaveAttribute('href', /wa\.me/);
   await page.waitForTimeout(800);
   await shot(page, '11-pasaporte');
   await page.reload();
   await expect(page.getByTestId('stamp-embarcadero')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByTestId('passport-count')).toContainText('2 de 13 sellos');
+  await expect(page.getByTestId('passport-count')).toContainText('2 de 15 sellos');
   expect(errors).toEqual([]);
 });
 

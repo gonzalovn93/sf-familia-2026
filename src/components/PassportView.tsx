@@ -18,7 +18,7 @@ function passportSyncLabel(status: SyncStatus): string {
   return '🛂 Sellos guardados en este dispositivo';
 }
 
-/** 🛂 Pasaporte SF — 12 collectible stamps shared across the whole family, with confetti pop. */
+/** 🛂 Pasaporte SF — 15 collectible stamps shared across the whole family, with confetti pop. */
 export default function PassportView({ isVisited, onToggle, onOpenDay, syncStatus }: Props) {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const stampedList = STAMPS.filter((s) => isVisited(stampItemKey(s.id)));

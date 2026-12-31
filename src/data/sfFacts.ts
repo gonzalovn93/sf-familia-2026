@@ -145,7 +145,7 @@ const DAY_FEATURED_LANDMARK: Record<string, string> = {
   '2026-12-26': 'opera',
   '2026-12-27': 'ferry',
   '2026-12-28': 'johns',
-  '2026-12-29': 'hayes',
+  '2026-12-29': 'home',
   '2026-12-30': 'painted',
   '2026-12-31': 'ggbridge',
   '2027-01-01': 'campanile',

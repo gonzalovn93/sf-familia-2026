@@ -14,13 +14,15 @@ export type StampId =
   | 'cascanueces'
   | 'embarcadero'
   | 'aniversario'
-  | 'galletas'
+  | 'juegos'
+  | 'painted'
   | 'goldengate'
   | 'anionuevo'
   | 'muirwoods'
   | 'castello'
   | 'acuario'
   | 'cablecar'
+  | 'galletas'
   | 'matri'
   | 'googleplex'
   | 'bakerbeach';
@@ -289,20 +291,19 @@ export const DAYS: TripDay[] = [
     route: ['home', 'costco', 'target', 'unionsq', 'johns', 'home'],
   },
   {
-    date: '2026-12-29', label: 'Mar 29 Dic', short: '29 Dic', weekday: 'Mar', emoji: '☔',
-    title: 'Día tranquilo en casa (lluvia)',
+    date: '2026-12-29', label: 'Mar 29 Dic', short: '29 Dic', weekday: 'Mar', emoji: '🎲',
+    title: 'Día de juegos en casa',
     category: 'casa', vehicle: 'walk',
-    quienes: 'Los papás en casa de día · los seis en la noche 💛',
+    quienes: 'Los seis 💛',
     schedule: [
-      { time: 'Mañana', text: 'Mañana sin apuro en el depa (desayuno y juegos de mesa)', places: ['home'] },
       {
-        time: 'Tarde', text: 'Opcional si escampa: cafecito cerca en Hayes Valley o Plan B bajo techo', places: ['hayes'],
-        note: 'Ver botón ☔ Plan B en Calendario (Blue Bottle, Arsicault, Asian Art Museum o Biblioteca Central).',
+        time: 'Todo el día', text: 'Día tranquilo de juegos de mesa y descanso en el depa (por lluvia)', places: ['home'],
+        stamp: 'juegos',
       },
       { time: '7:00pm', text: 'Cheese & wine en el depa (los seis juntos) 🧀🍷', places: ['home'] },
     ],
-    ojo: 'Día flexible por pronóstico de lluvia — cero apuros, nada es obligatorio.',
-    route: ['home', 'hayes', 'home'],
+    ojo: 'Día de descanso en casa sin salir — cero apuros, nada es obligatorio.',
+    route: ['home'],
   },
   {
     date: '2026-12-30', label: 'Mié 30 Dic', short: '30 Dic', weekday: 'Mié', emoji: '🏘️',
@@ -313,6 +314,7 @@ export const DAYS: TripDay[] = [
       {
         time: 'Tarde', text: 'Painted Ladies y mirador de Alamo Square', places: ['painted'],
         transport: { mode: 'taxi', label: '🚕 Taxi / Uber desde 150 Van Ness (~7–10 min) · ahorra cuesta hacia Alamo Square' },
+        stamp: 'painted',
       },
       {
         time: 'Luego', text: 'Caminata tranquila por The Panhandle', places: ['panhandle'],
@@ -512,7 +514,7 @@ export const ALL_DAYS: TripDay[] = [...DAYS, ...EXTRA_DAYS];
 export const DAY_BY_DATE: Record<string, TripDay> = Object.fromEntries(ALL_DAYS.map((d) => [d.date, d]));
 
 /* ----------------------------------------------------------------------------
- *  🛂 Pasaporte SF — 13 stamps, each linked to one schedule item.
+ *  🛂 Pasaporte SF — 15 stamps in chronological order, each linked to one schedule item.
  * --------------------------------------------------------------------------*/
 export interface Stamp {
   id: StampId;
@@ -526,13 +528,15 @@ export const STAMPS: Stamp[] = [
   { id: 'cascanueces', name: 'Cascanueces', date: '2026-12-26', color: '#B85332', shape: 'scallop' },
   { id: 'embarcadero', name: "Ferry & Fisherman's Wharf", date: '2026-12-27', color: '#1E6B7B', shape: 'rect' },
   { id: 'aniversario', name: "Aniversario John's Grill", date: '2026-12-28', color: '#8E3B5A', shape: 'round' },
-  { id: 'galletas', name: 'Galletas de la Fortuna', date: '2027-01-07', color: '#C9862B', shape: 'hex' },
+  { id: 'juegos', name: 'Juegos en Casa', date: '2026-12-29', color: '#8A6539', shape: 'round' },
+  { id: 'painted', name: 'Painted Ladies', date: '2026-12-30', color: '#C96D5A', shape: 'rect' },
   { id: 'goldengate', name: 'Golden Gate', date: '2026-12-31', color: '#C2412D', shape: 'rect' },
   { id: 'anionuevo', name: 'Año Nuevo', date: '2026-12-31', color: '#2F4B8C', shape: 'scallop' },
   { id: 'muirwoods', name: 'Muir Woods', date: '2027-01-02', color: '#144237', shape: 'round' },
   { id: 'castello', name: 'Castello di Amorosa', date: '2027-01-03', color: '#6B4A2B', shape: 'rect' },
   { id: 'acuario', name: 'Acuario', date: '2027-01-04', color: '#1F7A8C', shape: 'hex' },
   { id: 'cablecar', name: 'Cable Car', date: '2027-01-05', color: '#A8322D', shape: 'scallop' },
+  { id: 'galletas', name: 'Galletas de la Fortuna', date: '2027-01-07', color: '#C9862B', shape: 'hex' },
   { id: 'matri', name: 'Video del Matri', date: '2027-01-07', color: '#7A5BA6', shape: 'round' },
   { id: 'googleplex', name: 'Googleplex', date: '2027-01-08', color: '#3A6FD8', shape: 'rect' },
   { id: 'bakerbeach', name: 'Baker Beach', date: '2027-01-09', color: '#D9A441', shape: 'hex' },

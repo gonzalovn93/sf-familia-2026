@@ -53,6 +53,48 @@ function Art({ id, c }: { id: StampId; c: string }): ReactNode {
           <path d="M47 18 l2 4 M53 18 l-2 4 M50 14 v5" />
         </g>
       );
+    case 'juegos':
+      return (
+        <g>
+          {/* Die */}
+          <rect x="20" y="34" width="34" height="34" rx="6" fill="#FFFDF6" stroke={ink} strokeWidth="2.4" transform="rotate(-10 37 51)" />
+          <g fill={ink} transform="rotate(-10 37 51)">
+            <circle cx="29" cy="43" r="2.6" />
+            <circle cx="45" cy="43" r="2.6" />
+            <circle cx="37" cy="51" r="2.6" />
+            <circle cx="29" cy="59" r="2.6" />
+            <circle cx="45" cy="59" r="2.6" />
+          </g>
+          {/* Wine glass */}
+          <path d="M62 24 h18 l-2 18 q-7 8 -14 0 z" fill="#8E3B5A" stroke="#2B211C" strokeWidth="1.6" strokeLinejoin="round" />
+          <path d="M64 26 h14 l-0.6 7 h-12.8 z" fill="#FFFDF6" opacity=".65" />
+          <path d="M71 48 v20 M64 70 h14" stroke="#2B211C" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Cheese wedge */}
+          <path d="M46 72 L68 58 L82 72 Z" fill="#F2C94C" stroke={ink} strokeWidth="1.8" strokeLinejoin="round" />
+          <circle cx="64" cy="67" r="2.2" fill="#D9A441" />
+        </g>
+      );
+    case 'painted':
+      return (
+        <g stroke="#2B211C" strokeWidth="1.4" strokeLinejoin="round">
+          {/* Sky hills */}
+          <path d="M12 64 Q30 58 50 62 T88 60 L88 74 L12 74 Z" fill="#7FB069" stroke="none" />
+          {/* Three iconic pastel Victorian houses */}
+          {[
+            { x: 18, y: 34, fill: '#F2C94C' },
+            { x: 40, y: 28, fill: '#E88D72' },
+            { x: 62, y: 32, fill: '#94C5CC' },
+          ].map((h) => (
+            <g key={h.x}>
+              <path d={`M${h.x} ${h.y + 10} L${h.x + 10} ${h.y} L${h.x + 20} ${h.y + 10} Z`} fill={ink} />
+              <rect x={h.x} y={h.y + 10} width="20" height={72 - (h.y + 10)} fill={h.fill} />
+              <rect x={h.x + 4} y={h.y + 15} width="4" height="6" fill="#FFFDF6" />
+              <rect x={h.x + 12} y={h.y + 15} width="4" height="6" fill="#FFFDF6" />
+              <rect x={h.x + 7} y={56} width="6" height="10" fill="#FFFDF6" />
+            </g>
+          ))}
+        </g>
+      );
     case 'galletas':
       return (
         <g>

@@ -46,13 +46,14 @@ describe('itinerary data', () => {
     }
   });
 
-  it('has 13 stamps, each linked to exactly one item on its day', () => {
-    expect(STAMPS).toHaveLength(13);
-    for (const s of STAMPS) {
+  it('has 15 stamps in chronological order, each linked to exactly one item on its day', () => {
+    expect(STAMPS).toHaveLength(15);
+    STAMPS.forEach((s, i) => {
       expect(stampItemKey(s.id).startsWith(s.date)).toBe(true);
-      const count = DAYS.flatMap((d) => d.schedule).filter((i) => i.stamp === s.id).length;
+      const count = DAYS.flatMap((d) => d.schedule).filter((it) => it.stamp === s.id).length;
       expect(count).toBe(1);
-    }
+      if (i > 0) expect(s.date >= STAMPS[i - 1].date).toBe(true);
+    });
   });
 
   it('landmarks have real Bay Area coordinates and fit inside the map', () => {
@@ -118,10 +119,12 @@ describe('itinerary data', () => {
 
     const tue29 = DAY_BY_DATE['2026-12-29'];
     expect(tue29.category).toBe('casa');
-    expect(tue29.route).toEqual(['home', 'hayes', 'home']);
+    expect(tue29.route).toEqual(['home']);
+    expect(tue29.schedule.some((s) => s.stamp === 'juegos')).toBe(true);
 
     const wed30 = DAY_BY_DATE['2026-12-30'];
     expect(wed30.route).toEqual(['home', 'painted', 'panhandle', 'unionsq', 'home']);
+    expect(wed30.schedule.some((s) => s.stamp === 'painted')).toBe(true);
     expect(wed30.schedule.some((s) => s.stamp === 'galletas')).toBe(false);
 
     const thu31 = DAY_BY_DATE['2026-12-31'];
